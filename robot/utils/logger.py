@@ -8,11 +8,11 @@ DEBUG=True
 class log:
     _history=deque(maxlen=100)
     _lock=RLock()
-    _line_pattern=re.compile(r"^\d{2}:\d{2}:\d{2} (DEBUG|INFO |WARN |ERROR) - ")
+    _line_pattern=re.compile(r"^(?:\d{4}-)?\d{2}:\d{2}:\d{2} (DEBUG|INFO |WARN |ERROR) - ")
 
     @staticmethod
     def _print(level,msg):
-        line=f"{time.strftime('%H:%M:%S')} {level:<5} - {msg}"
+        line=f"{time.strftime('%m%d-%H:%M:%S')} {level:<5} - {msg}"
         with log._lock:
             print(line,flush=True)
             log._history.append(line)
