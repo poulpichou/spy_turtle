@@ -74,19 +74,40 @@ function syncVision(){
 }
 leftGrid.append(visionTile);
 relocateButton('automation-master',leftGrid,'🦾');
-let chatbot=false;
-const chat=tile('Chatbot','🗣️',()=>{chatbot=!chatbot;syncChat()}, {menu:event=>popup('Language',[
+let chatbot=false,chatBusy=false,chatLanguage=localStorage.getItem('spy_grid_language')||'fr';
+const chat=tile('Chatbot','🗣️',()=>toggleChat(),{menu:event=>popup('Language',[
  {label:'🇫🇷',run:()=>setLanguage('fr')},{label:'🇬🇧',run:()=>setLanguage('en')}
 ],event.currentTarget)});
-function syncChat(){chat.box.classList.toggle('selected',chatbot);chat.main.setAttribute('aria-pressed',String(chatbot));chat.main.title=chatbot?'Chatbot ON (UI placeholder)':'Chatbot OFF (UI placeholder)'}
+async function chatRequest(path,body){
+ const response=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+ const data=await response.json();if(!response.ok)throw Error(data.detail||`HTTP ${response.status}`);return data;
+}
+function syncChat(error=''){
+ chat.box.classList.toggle('selected',chatbot);chat.main.setAttribute('aria-pressed',String(chatbot));
+ chat.main.disabled=chatBusy;chat.main.title=error||`Chatbot ${chatbot?'ON':'OFF'} (${chatLanguage.toUpperCase()})`;
+ setGridVisual(chat.main,chatbot);
+}
+async function refreshChat(){
+ if(chatBusy)return;
+ try{const data=await chatRequest('/conversation/handsfree/status');chatbot=!!data.active;syncChat(data.error||'')}
+ catch(error){chatbot=false;syncChat(error.message)}
+}
+async function toggleChat(){
+ if(chatBusy)return;chatBusy=true;syncChat();
+ try{const data=await chatRequest(chatbot?'/conversation/handsfree/stop':'/conversation/handsfree/start',chatbot?{}:{language:chatLanguage});chatbot=!!data.active;syncChat(data.error||'')}
+ catch(error){syncChat(error.message);console.error('[CHATBOT]',error)}
+ finally{chatBusy=false;syncChat();refreshChat()}
+}
 function setLanguage(lang){
+ chatLanguage=lang;
  document.querySelector(`#speech-language-options [data-value="${lang}"]`)?.click();
- document.querySelector(`#message-language-buttons [data-lang="${lang}"]`)?.click();
  localStorage.setItem('spy_grid_language',lang);
  chat.box.dataset.lang=lang;chat.box.querySelector('.spy-tile-arrow').title=lang==='en'?'Chatbot language: English':'Chatbot language: French';
+ syncChat();
 }
-chat.box.classList.add('spy-chat-tile');syncChat();leftGrid.append(chat.box);
-setLanguage(document.querySelector('#speech-language-options .selected')?.dataset.value||localStorage.getItem('spy_grid_language')||'fr');
+chat.box.classList.add('spy-chat-tile');leftGrid.append(chat.box);
+setLanguage(document.querySelector('#speech-language-options .selected')?.dataset.value||chatLanguage);
+setInterval(refreshChat,1500);refreshChat();
 relocate('animation-toggle',rightGrid,'🎭');
 const headlightStash=document.createElement('div');headlightStash.id='spy-headlight-stash';headlightStash.hidden=true;document.body.append(headlightStash);
 for(const id of ['headlight-color-control','headlight-intensity-slider']){
@@ -114,7 +135,7 @@ relocate('shell-light-toggle',rightGrid,'✨');
 relocate('back-screen-toggle',rightGrid,'▭');
 document.querySelector('.idle-lights-row')?.classList.add('spy-legacy-hidden');
 function syncIdle(){document.body.classList.toggle('spy-grid-idle',idle.classList.contains('active')||idle.getAttribute('aria-pressed')==='true')}
-document.addEventListener('turtlepowerchange',event=>{document.body.classList.toggle('spy-grid-idle',!!event.detail?.idle_mode);if(event.detail?.idle_mode){chatbot=false;syncChat()}});
+document.addEventListener('turtlepowerchange',event=>{document.body.classList.toggle('spy-grid-idle',!!event.detail?.idle_mode);if(event.detail?.idle_mode&&chatbot)toggleChat()});
 document.addEventListener('click',event=>{if(event.target===originalView||event.target?.dataset?.view)queueMicrotask(syncVision)});
 const observer=new MutationObserver(()=>{syncIdle();syncVision()});
 observer.observe(idle,{attributes:true,attributeFilter:['class','aria-pressed']});
@@ -133,8 +154,6 @@ for(const id of ['animation-toggle','sound-toggle','eyes-toggle','back-screen-to
  const sync=()=>setGridVisual(button,button.classList.contains('active')&&!button.classList.contains('off')&&!button.disabled);
  new MutationObserver(sync).observe(button,{attributes:true,attributeFilter:['class','disabled']});sync();
 }
-const previousSyncChat=syncChat;
-syncChat=function(){previousSyncChat();setGridVisual(chat.main,chatbot)};
-setGridVisual(chat.main,chatbot);
+syncChat();
 syncIdle();syncVision();
 })();
