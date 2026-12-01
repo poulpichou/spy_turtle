@@ -93,8 +93,8 @@ async function refreshChat(){
  catch(error){chatbot=false;syncChat(error.message)}
 }
 async function toggleChat(){
- if(chatBusy)return;chatBusy=true;syncChat();
- try{const data=await chatRequest(chatbot?'/conversation/handsfree/stop':'/conversation/handsfree/start',chatbot?{}:{language:chatLanguage});chatbot=!!data.active;syncChat(data.error||'')}
+ if(chatBusy)return;console.info('[CHATBOT] click',chatbot?'STOP':'START','language='+chatLanguage);chatBusy=true;syncChat();
+ try{const action=chatbot?'stop':'start';const data=await chatRequest('/conversation/handsfree/'+action,chatbot?{}:{language:chatLanguage});console.info('[CHATBOT] '+action+' response',data);chatbot=!!data.active;syncChat(data.error||'')}
  catch(error){syncChat(error.message);console.error('[CHATBOT]',error)}
  finally{chatBusy=false;syncChat();refreshChat()}
 }
