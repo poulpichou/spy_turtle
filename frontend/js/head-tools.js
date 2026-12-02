@@ -1,4 +1,4 @@
-/* V50: compact XY / original D-pad toggle, calibrated targets, softened movement. */
+/* V51: compact XY / original D-pad toggle, calibrated targets, softened movement. */
 (()=>{
  const card=document.querySelector('.head-control-card'),calibrate=document.getElementById('head-reset');if(!card||!calibrate)return;
  const heading=card.querySelector('h2'),legacyRow=card.querySelector('.button-row');
@@ -31,16 +31,16 @@
   if(typeof transportMode!=='undefined'&&transportMode==='bluetooth'){value.textContent='Wi-Fi only';return}
   try{const r=await fetch('/admin/servos/offsets',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.detail||r.status);slider.value=d.tilt;value.textContent=d.tilt+'°';slider.disabled=false;zero.disabled=false;offsetPan=Number(d.pan)||0;offsetTilt=Number(d.tilt)||0}catch(e){value.textContent='Unavailable';console.error('[HEAD OFFSET]',e)}
   slider.oninput=()=>{value.textContent=slider.value+'°'};
-  const save=async v=>{slider.disabled=true;zero.disabled=true;try{const r=await fetch('/admin/servos/tilt-center',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offset:Number(v)})}),d=await r.json();if(!r.ok)throw Error(d.detail||r.status);slider.value=d.offset;value.textContent=d.offset+'°';offsetTilt=Number(d.offset)||0}catch(e){alert('Tilt offset: '+e.message)}finally{slider.disabled=false;zero.disabled=false}};
+  const save=async v=>{slider.disabled=true;zero.disabled=true;try{const r=await fetch('/admin/servos/tilt-center',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offset:Number(v)})}),d=await r.json();if(!r.ok)throw Error(d.detail||r.status);slider.value=d.offset;value.textContent=d.offset+'°';offsetTilt=Number(d.offset)||0;epoch++;setTimeout(load,350)}catch(e){alert('Tilt offset: '+e.message)}finally{slider.disabled=false;zero.disabled=false}};
   slider.onchange=()=>save(slider.value);zero.onclick=()=>save(0);
  };
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let pan=0,tilt=0,cmdPan=0,cmdTilt=0,offsetPan=0,offsetTilt=0,active=null,requesting=false,epoch=0,interval=null,lastRequest=0,mode='xy';
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let pan=0,tilt=0,cmdPan=0,cmdTilt=0,offsetPan=0,offsetTilt=0,active=null,requesting=false,epoch=0,interval=null,lastRequest=0,mode='xy',presetPending=false;
  function render(){dot.style.left=`${(pan+75)/150*100}%`;dot.style.top=`${(tilt+60)/120*100}%`;readout.textContent=`P ${Math.round(pan)}° · T ${Math.round(tilt)}°`}
  function statusText(s){status.textContent=s;status.title=s}
  async function send(p,t,version){requesting=true;lastRequest=Date.now();try{await sendCommand('head','position',{pan:Math.round(p),tilt:Math.round(t)});if(version===epoch)statusText('')}catch(e){statusText('!');console.error('[HEAD XY]',e)}finally{requesting=false}}
- function tick(){if(mode!=='xy'||requesting)return;const dp=pan-cmdPan,dt=tilt-cmdTilt;if(Math.abs(dp)<.4&&Math.abs(dt)<.4)return;
-  const length=Math.hypot(dp,dt),step=Math.min(length,4);cmdPan+=dp/length*step;cmdTilt+=dt/length*step;send(cmdPan,cmdTilt,epoch)}
- function start(){if(interval===null)interval=setInterval(tick,160)}
+ function tick(){if(mode!=='xy'||requesting||presetPending)return;const dp=pan-cmdPan,dt=tilt-cmdTilt;if(Math.abs(dp)<.4&&Math.abs(dt)<.4)return;
+  const length=Math.hypot(dp,dt),step=Math.min(length,1.5);cmdPan+=dp/length*step;cmdTilt+=dt/length*step;send(cmdPan,cmdTilt,epoch)}
+ function start(){if(interval===null)interval=setInterval(tick,220)}
  function point(e){const r=pad.getBoundingClientRect();if(!r.width||!r.height)return;pan=clamp((e.clientX-r.left)/r.width*150-75,-75,75);tilt=clamp((e.clientY-r.top)/r.height*120-60,-60,60);epoch++;render();start()}
  pad.addEventListener('pointerdown',e=>{if(active!==null)return;e.preventDefault();active=e.pointerId;pad.setPointerCapture(e.pointerId);point(e)});
  pad.addEventListener('pointermove',e=>{if(active===e.pointerId){e.preventDefault();point(e)}});
@@ -49,9 +49,15 @@
  pad.addEventListener('keydown',e=>{const n=e.shiftKey?10:5;if(e.key==='ArrowLeft')pan=clamp(pan-n,-75,75);else if(e.key==='ArrowRight')pan=clamp(pan+n,-75,75);else if(e.key==='ArrowUp')tilt=clamp(tilt-n,-60,60);else if(e.key==='ArrowDown')tilt=clamp(tilt+n,-60,60);else return;e.preventDefault();epoch++;render();start()});
  async function loadOffsets(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;try{const r=await fetch('/admin/servos/offsets',{cache:'no-store'});if(r.ok){const d=await r.json();offsetPan=Number(d.pan)||0;offsetTilt=Number(d.tilt)||0}}catch(e){console.warn('[HEAD OFFSETS]',e)}}
  async function load(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;const version=epoch;try{await loadOffsets();const r=await fetch('/state',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(version!==epoch||active!==null||requesting)return;const p=d.servo?.pan?.target,t=d.servo?.tilt?.target;if(Number.isFinite(p)&&Number.isFinite(t)){pan=cmdPan=clamp(p-offsetPan,-75,75);tilt=cmdTilt=clamp(t-offsetTilt,-60,60);render()}}catch(e){console.warn('[HEAD XY STATE]',e)}}
- const setMode=v=>{mode=v;card.classList.toggle('head-xy-card',v==='xy');card.classList.toggle('head-dpad-card',v==='dpad');layout.hidden=v!=='xy';readout.hidden=v!=='xy';if(v==='dpad'){restore();card.append(calibrate,missile);toggle.textContent='⊞';toggle.title='Switch to XY head pad'}else{place();toggle.textContent='✣';toggle.title='Switch to original D-pad';load()}toggle.setAttribute('aria-label',toggle.title);localStorage.setItem('spy_head_mode',v)};
+ const setMode=v=>{epoch++;presetPending=v==='dpad';mode=v;card.classList.toggle('head-xy-card',v==='xy');card.classList.toggle('head-dpad-card',v==='dpad');layout.hidden=v!=='xy';readout.hidden=v!=='xy';if(v==='dpad'){restore();card.append(calibrate,missile);toggle.textContent='⊞';toggle.title='Switch to XY head pad'}else{place();toggle.textContent='✣';toggle.title='Switch to original D-pad';load()}toggle.setAttribute('aria-label',toggle.title);localStorage.setItem('spy_head_mode',v)};
  toggle.onclick=()=>setMode(mode==='xy'?'dpad':'xy');
- for(const id of ['head-center','head-road'])document.getElementById(id)?.addEventListener('click',()=>{epoch++;setTimeout(load,450)});
+ // Presets are expressed in calibrated coordinates, not physical servo angles.
+ for(const [id,p,t] of [['head-center',0,0],['head-road',0,30]])document.getElementById(id)?.addEventListener('click',()=>{
+  epoch++;presetPending=true;pan=cmdPan=p;tilt=cmdTilt=t;render();
+  // The existing click handler sends the physical center/road command.
+  // Hold the XY sender briefly so an old queued target cannot override it.
+  setTimeout(()=>{presetPending=false;load()},650);
+ });
  document.addEventListener('transportchange',load);
  setMode(localStorage.getItem('spy_head_mode')==='dpad'?'dpad':'xy');render();load();
 })();

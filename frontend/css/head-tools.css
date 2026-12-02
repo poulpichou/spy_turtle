@@ -1,4 +1,4 @@
-/* V50: fixed-footprint head controls. */
+/* V51: fixed-footprint head controls. */
 .head-control-card{position:relative}
 .head-control-card #head-reset{position:absolute;top:5px;right:5px;width:24px;height:24px;min-width:24px;min-height:24px;padding:0;border-radius:6px;font-size:16px;line-height:1;z-index:2}
 .head-control-card #head-missile{position:absolute;bottom:5px;right:5px;width:24px;height:24px;min-width:24px;min-height:24px;padding:0;border-radius:6px;font-size:14px;line-height:1;z-index:2;background:#8b2424!important;border:1px solid #d45454!important;color:white!important}
@@ -23,3 +23,15 @@
 .head-xy-card>h2{padding-right:24px;padding-left:18px;box-sizing:border-box}
 .head-xy-card #head-position{display:none!important}
 .head-dpad-card #head-reset{right:5px}.head-dpad-card #head-missile{right:5px}
+
+/* V51: compact, stable XY/D-pad footprint and vertically aligned shortcuts. */
+.head-control-card.head-xy-card{gap:2px!important}
+.head-control-card.head-xy-card>h2{position:relative;z-index:1;min-height:18px;height:18px;padding-left:20px;padding-right:25px;box-sizing:border-box;font-size:10px!important}
+.head-control-card.head-xy-card #head-mode-toggle{top:3px;left:4px;width:18px;height:18px;min-width:18px;min-height:18px}
+.head-xy-card .head-xy-layout{height:99px;min-height:99px;max-height:99px;width:calc(100% - 26px);grid-template-columns:minmax(0,1fr);margin-right:26px;align-self:flex-start}
+.head-xy-card .head-xy-shortcuts{position:absolute;right:4px;top:4px;bottom:4px;height:auto;display:grid;grid-template-rows:24px 19px 19px 24px;align-content:space-between;gap:1px;z-index:4}
+.head-xy-card .head-xy-shortcuts button,.head-xy-card .head-xy-shortcuts #head-reset,.head-xy-card .head-xy-shortcuts #head-missile{width:22px!important;min-width:22px!important;max-width:22px!important;height:24px!important;min-height:0!important;flex:none!important;font-size:12px!important;line-height:20px!important;background:#353535!important;border-color:#555!important;color:#eee!important}
+.head-xy-card .head-xy-shortcuts #head-center,.head-xy-card .head-xy-shortcuts #head-road{height:19px!important;min-height:19px!important;font-size:11px!important;line-height:17px!important;border-radius:4px!important}
+.head-control-card #head-missile,.head-xy-card .head-xy-shortcuts #head-missile{background:#353535!important;border-color:#555!important;color:#eee!important}
+.head-xy-card #head-xy-readout{font-size:8px}
+.head-xy-card #head-position{display:none!important}
