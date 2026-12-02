@@ -327,7 +327,11 @@ def command(cmd:Command):
         elif cmd.type=="shell":actions.shell_show(cmd.value)
         elif cmd.type=="shell_text":actions.shell_text(cmd.value)
         elif cmd.type=="head":
-            if cmd.value=="left":actions.look_left()
+            if cmd.value=="position":
+                pan=float(cmd.extra["pan"]);tilt=float(cmd.extra["tilt"])
+                if not -75<=pan<=75 or not -60<=tilt<=60:raise ValueError('Head target outside configured range')
+                actions.head_position(pan,tilt)
+            elif cmd.value=="left":actions.look_left()
             elif cmd.value=="right":actions.look_right()
             elif cmd.value=="up":actions.look_up()
             elif cmd.value=="down":actions.look_down()

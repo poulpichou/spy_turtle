@@ -133,7 +133,11 @@ def dispatch(command):
     elif kind=="shell":actions.shell_show(value)
     elif kind=="shell_text":actions.shell_text(value)
     elif kind=="head":
-        if value=="left":actions.look_left()
+        if value=="position":
+            pan=float(extra["pan"]);tilt=float(extra["tilt"])
+            if not -75<=pan<=75 or not -60<=tilt<=60:raise ValueError('Head target outside configured range')
+            actions.head_position(pan,tilt)
+        elif value=="left":actions.look_left()
         elif value=="right":actions.look_right()
         elif value=="up":actions.look_up()
         elif value=="down":actions.look_down()

@@ -123,6 +123,13 @@ def look_down():
     log.info("[API] camera down");instance=interact("head_down")
     if instance.brain:instance.brain.moods.manual_head_override()
     instance.servo.look_down();trace_actuator("SERVO","down")
+def head_position(pan,tilt):
+    instance=interact('head_position')
+    if instance.brain:instance.brain.moods.manual_head_override()
+    if not instance.servo:raise RuntimeError('Head servos unavailable')
+    instance.servo.set_position(float(pan),float(tilt))
+    trace_actuator('SERVO','position')
+
 def camera_center():
     log.info("[API] camera center");instance=interact("head_center")
     if instance.brain:instance.brain.moods.manual_head_override()
