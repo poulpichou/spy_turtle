@@ -127,6 +127,7 @@ def head_position(pan,tilt):
     instance=interact('head_position')
     if instance.brain:instance.brain.moods.manual_head_override()
     if not instance.servo:raise RuntimeError('Head servos unavailable')
+    log.info(f'[API] head target pan={pan} tilt={tilt}')
     instance.servo.set_position(float(pan),float(tilt))
     trace_actuator('SERVO','position')
 

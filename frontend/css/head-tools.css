@@ -22,3 +22,16 @@
 .head-xy-status{font-size:9px;color:#efb15a;overflow-wrap:anywhere;text-align:center}
 .head-xy-status:empty{display:none}
 .head-xy-card #head-reset{z-index:3}.head-xy-card #head-missile{z-index:3}
+
+/* V49: original Head card footprint, XY pad plus four shortcuts in one column. */
+.head-control-card.head-xy-card{position:relative;gap:3px!important;min-height:0!important}
+.head-xy-card #head-up,.head-xy-card #head-down,.head-xy-card #head-left,.head-xy-card #head-right,.head-xy-card>.button-row{display:none!important}
+.head-xy-layout{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:3px;width:100%;height:116px;min-height:116px;max-height:116px;align-items:stretch}
+.head-xy-left{min-width:0;min-height:0;display:flex;flex-direction:column;gap:2px}
+.head-xy-pad{position:relative;flex:1 1 auto;min-height:0;width:100%;border:1px solid #777;border-radius:5px;background:#303635;overflow:hidden;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;cursor:crosshair;pointer-events:auto!important}
+.head-xy-cross-h,.head-xy-cross-v{position:absolute;pointer-events:none;background:#777;opacity:.7}.head-xy-cross-h{top:50%;left:0;right:0;height:1px}.head-xy-cross-v{left:50%;top:0;bottom:0;width:1px}
+.head-xy-pad #head-xy-dot{position:absolute;z-index:2;width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:#3cb9a5;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 3px #3cb9a533}
+.head-xy-readout{display:flex;justify-content:space-between;gap:2px;font-size:8px;line-height:11px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ddd}
+.head-xy-status{font-size:8px;line-height:9px;color:#efb15a;min-height:9px;max-height:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.head-xy-shortcuts{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:3px;min-width:0}
+.head-xy-card .head-xy-shortcuts button,.head-xy-card .head-xy-shortcuts #head-reset,.head-xy-card .head-xy-shortcuts #head-missile{position:static!important;display:block!important;flex:0 0 26px!important;box-sizing:border-box!important;width:22px!important;height:26px!important;min-width:22px!important;min-height:26px!important;max-width:22px!important;margin:0!important;padding:0!important;border:1px solid #555!important;border-radius:5px!important;background:#353535!important;color:#eee!important;font-size:12px!important;line-height:24px!important;touch-action:manipulation!important;z-index:auto!important}
