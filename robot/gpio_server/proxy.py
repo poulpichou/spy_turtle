@@ -48,6 +48,8 @@ class ServoProxy(BaseProxy):
     def road(self):return self._call('road')
     def get_pan_center_offset(self):return self._call('get_pan_center_offset')
     def set_pan_center_offset(self,value):return self._call('set_pan_center_offset',float(value))
+    def get_tilt_center_offset(self):return self._call('get_tilt_center_offset')
+    def set_tilt_center_offset(self,value):return self._call('set_tilt_center_offset',float(value))
     def set_position(self,pan,tilt):return self._call('set_position',float(pan),float(tilt))
     def detach(self):return self._call('detach')
     def reset_gpio(self):return self._call('reset_gpio')

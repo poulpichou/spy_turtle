@@ -34,6 +34,16 @@ def set_pan_center(data:PanOffsetRequest):
     try:return {'offset':robot_or_503().servo.set_pan_center_offset(data.offset)}
     except (OSError,ValueError,RuntimeError) as error:raise HTTPException(status_code=400,detail=str(error)) from error
 
+class TiltOffsetRequest(BaseModel): offset:float=Field(ge=-20,le=20)
+@router.get('/servos/offsets')
+def get_servo_offsets():
+    servo=robot_or_503().servo
+    return {'pan':servo.get_pan_center_offset(),'tilt':servo.get_tilt_center_offset()}
+@router.post('/servos/tilt-center')
+def set_tilt_center(data:TiltOffsetRequest):
+    try:return {'offset':robot_or_503().servo.set_tilt_center_offset(data.offset)}
+    except (OSError,ValueError,RuntimeError) as error:raise HTTPException(status_code=400,detail=str(error)) from error
+
 def source(request):
     forwarded=request.headers.get('x-forwarded-for')
     ip=forwarded.split(',')[0].strip() if forwarded else request.client.host if request.client else 'unknown'

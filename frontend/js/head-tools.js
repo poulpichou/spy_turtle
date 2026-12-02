@@ -1,39 +1,57 @@
-/* V49: inline head target, fixed-height D-pad replacement. */
+/* V50: compact XY / original D-pad toggle, calibrated targets, softened movement. */
 (()=>{
  const card=document.querySelector('.head-control-card'),calibrate=document.getElementById('head-reset');if(!card||!calibrate)return;
- calibrate.textContent='↔';calibrate.title='Pan center offset';calibrate.setAttribute('aria-label','Pan center offset');
- calibrate.onclick=()=>{
+ const heading=card.querySelector('h2'),legacyRow=card.querySelector('.button-row');
+ const originals=['head-up','head-down','head-left','head-right','head-center','head-road'];
+ const slots=new Map(originals.map(id=>{const el=document.getElementById(id);const mark=document.createComment(id);el?.parentNode?.insertBefore(mark,el);return [id,mark]}));
+ const old=card.querySelector('.head-xy-layout');if(old){for(const id of ['head-reset','head-center','head-road','head-missile']){const el=old.querySelector('#'+id);if(el)card.append(el)}old.remove()}card.querySelector('.head-xy-inline')?.remove();card.querySelector('#head-xy-open')?.remove();
+ const toggle=document.createElement('button');toggle.id='head-mode-toggle';toggle.type='button';toggle.textContent='✣';toggle.title='Switch to original head D-pad';toggle.setAttribute('aria-label',toggle.title);
+ const readout=document.createElement('span');readout.id='head-xy-readout';readout.textContent='P 0° · T 0°';
+ heading?.prepend(toggle);heading?.append(readout);
+ const layout=document.createElement('div');layout.className='head-xy-layout';layout.innerHTML='<div class="head-xy-pad" id="head-xy-pad" tabindex="0" role="group" aria-label="Pan and tilt position"><span class="head-xy-cross-h"></span><span class="head-xy-cross-v"></span><span id="head-xy-dot"></span><span id="head-xy-status" role="status"></span></div><div class="head-xy-shortcuts"></div>';
+ heading?.insertAdjacentElement('afterend',layout);
+ const tools=layout.querySelector('.head-xy-shortcuts'),pad=layout.querySelector('#head-xy-pad'),dot=layout.querySelector('#head-xy-dot'),status=layout.querySelector('#head-xy-status');
+ let missile=document.getElementById('head-missile');if(!missile){missile=document.createElement('button');missile.id='head-missile';missile.type='button';missile.textContent='🚀';missile.title='Random robot sound';missile.onclick=async()=>{if(missile.disabled)return;missile.disabled=true;try{const sounds=['robot1','robot2','robot3','robot4'];await sendCommand('sound',sounds[Math.floor(Math.random()*sounds.length)])}catch(e){console.error('[HEAD SOUND]',e)}finally{missile.disabled=false}}}
+ const restore=()=>{for(const id of originals){const mark=slots.get(id),el=document.getElementById(id);if(mark?.parentNode&&el)mark.after(el)}let presets=legacyRow?.querySelector('.head-presets');if(!presets&&legacyRow){presets=document.createElement('span');presets.className='head-presets';legacyRow.insertBefore(presets,document.getElementById('head-right'))}for(const id of ['head-center','head-road']){const el=document.getElementById(id);if(el&&presets)presets.append(el)}};
+ const place=()=>{for(const id of ['head-reset','head-center','head-road','head-missile']){const el=id==='head-missile'?missile:document.getElementById(id);if(el)tools.append(el)}};
+ calibrate.textContent='↔';calibrate.title='PAN / TILT center offsets';calibrate.setAttribute('aria-label',calibrate.title);
+ calibrate.onclick=async()=>{
   if(document.querySelector('.spy-head-calibration-modal'))return;
-  const control=document.getElementById('pan-center-slider')?.closest('.admin-slider');if(!control)return;
-  const parent=control.parentNode,next=control.nextSibling;
-  const overlay=document.createElement('div');overlay.className='spy-grid-modal spy-head-calibration-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pan center calibration');
-  const panel=document.createElement('div');panel.className='spy-grid-modal-panel';const heading=document.createElement('div');heading.className='spy-grid-modal-heading';heading.textContent='↔ Pan center calibration';
-  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close');
-  const dismiss=()=>{parent.insertBefore(control,next);overlay.remove()};close.onclick=dismiss;heading.append(close);panel.append(heading,control);overlay.append(panel);overlay.onclick=e=>{if(e.target===overlay)dismiss()};document.body.append(overlay);
+  const panControl=document.getElementById('pan-center-slider')?.closest('.admin-slider');if(!panControl)return;
+  const parent=panControl.parentNode,next=panControl.nextSibling;
+  const overlay=document.createElement('div');overlay.className='spy-grid-modal spy-head-calibration-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','PAN and TILT offsets');
+  const panel=document.createElement('div');panel.className='spy-grid-modal-panel';panel.innerHTML='<div class="spy-grid-modal-heading"><strong>↔ Head center offsets</strong><button type="button" id="head-offset-close" aria-label="Close">×</button></div>';
+  panel.append(panControl);
+  const tiltControl=document.createElement('div');tiltControl.className='admin-slider';tiltControl.innerHTML='<label for="head-tilt-offset">Tilt center offset <strong id="head-tilt-value">0°</strong></label><input id="head-tilt-offset" type="range" min="-20" max="20" step="1" value="0"><button type="button" id="head-tilt-zero" style="width:auto;padding:0 12px">Reset offset</button>';
+  panel.append(tiltControl);overlay.append(panel);document.body.append(overlay);
+  const dismiss=()=>{parent.insertBefore(panControl,next);overlay.remove();loadOffsets()};panel.querySelector('#head-offset-close').onclick=dismiss;overlay.onclick=e=>{if(e.target===overlay)dismiss()};
   if(typeof panOffsetLoad==='function')panOffsetLoad();
+  const slider=panel.querySelector('#head-tilt-offset'),value=panel.querySelector('#head-tilt-value'),zero=panel.querySelector('#head-tilt-zero');
+  slider.disabled=true;zero.disabled=true;
+  if(typeof transportMode!=='undefined'&&transportMode==='bluetooth'){value.textContent='Wi-Fi only';return}
+  try{const r=await fetch('/admin/servos/offsets',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.detail||r.status);slider.value=d.tilt;value.textContent=d.tilt+'°';slider.disabled=false;zero.disabled=false;offsetPan=Number(d.pan)||0;offsetTilt=Number(d.tilt)||0}catch(e){value.textContent='Unavailable';console.error('[HEAD OFFSET]',e)}
+  slider.oninput=()=>{value.textContent=slider.value+'°'};
+  const save=async v=>{slider.disabled=true;zero.disabled=true;try{const r=await fetch('/admin/servos/tilt-center',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offset:Number(v)})}),d=await r.json();if(!r.ok)throw Error(d.detail||r.status);slider.value=d.offset;value.textContent=d.offset+'°';offsetTilt=Number(d.offset)||0}catch(e){alert('Tilt offset: '+e.message)}finally{slider.disabled=false;zero.disabled=false}};
+  slider.onchange=()=>save(slider.value);zero.onclick=()=>save(0);
  };
- let missile=document.getElementById('head-missile');if(!missile){missile=document.createElement('button');missile.id='head-missile';missile.type='button';missile.textContent='🚀';missile.title='Random robot sound';missile.setAttribute('aria-label','Random robot sound');missile.onclick=async()=>{
-  if(missile.disabled||['turtle','thermal'].includes(localStorage.getItem('spy_grid_vision_mode')))return;
-  const sounds=['robot1','robot2','robot3','robot4'];missile.disabled=true;
-  try{await sendCommand('sound',sounds[Math.floor(Math.random()*sounds.length)])}catch(error){console.error('[HEAD SOUND]',error)}finally{missile.disabled=false}
- };}
- card.classList.add('head-xy-card');card.querySelector('.head-xy-layout')?.remove();card.querySelector('.head-xy-inline')?.remove();card.querySelector('#head-xy-open')?.remove();
- const layout=document.createElement('div');layout.className='head-xy-layout';layout.innerHTML='<div class="head-xy-left"><div id="head-xy-pad" class="head-xy-pad" tabindex="0" role="group" aria-label="Pan tilt target"><span class="head-xy-cross-h"></span><span class="head-xy-cross-v"></span><span id="head-xy-dot"></span></div><div class="head-xy-readout"><span id="head-xy-pan">P 0°</span><span id="head-xy-tilt">T 0°</span></div><div id="head-xy-status" class="head-xy-status" role="status"></div></div><div class="head-xy-shortcuts"></div>';
- card.querySelector('h2')?.insertAdjacentElement('afterend',layout);
- const buttons=layout.querySelector('.head-xy-shortcuts');for(const id of ['head-reset','head-center','head-road','head-missile']){const button=id==='head-missile'?missile:document.getElementById(id);if(button)buttons.append(button)}
- const pad=layout.querySelector('#head-xy-pad'),dot=layout.querySelector('#head-xy-dot'),panLabel=layout.querySelector('#head-xy-pan'),tiltLabel=layout.querySelector('#head-xy-tilt'),status=layout.querySelector('#head-xy-status');
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),limits={pan:[-75,75],tilt:[-60,60]};let pan=0,tilt=0,active=null,dirty=0,waiting=false,pending=false,lastSent=0,timer=null;
- function render(){dot.style.left=`${(pan+75)/150*100}%`;dot.style.top=`${(tilt+60)/120*100}%`;panLabel.textContent=`P ${Math.round(pan)}°`;tiltLabel.textContent=`T ${Math.round(tilt)}°`}
- async function send(){if(waiting){pending=true;return}waiting=true;lastSent=Date.now();const p=Math.round(pan),t=Math.round(tilt);
-  status.textContent='…';try{await sendCommand('head','position',{pan:p,tilt:t});status.textContent='✓'}catch(error){status.textContent='! '+(error.message||'Command failed');console.error('[HEAD XY] command failed',error)}finally{waiting=false;if(pending){pending=false;send()}}
- }
- function schedule(now=false){if(timer){clearTimeout(timer);timer=null}const delay=now?0:Math.max(0,180-(Date.now()-lastSent));if(!delay)send();else timer=setTimeout(()=>{timer=null;send()},delay)}
- function point(e){const r=pad.getBoundingClientRect();if(!r.width||!r.height)return;pan=clamp((e.clientX-r.left)/r.width*150-75,-75,75);tilt=clamp((e.clientY-r.top)/r.height*120-60,-60,60);dirty++;render();schedule()}
- pad.addEventListener('pointerdown',e=>{if(active!==null)return;e.preventDefault();active=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch{}point(e)});
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let pan=0,tilt=0,cmdPan=0,cmdTilt=0,offsetPan=0,offsetTilt=0,active=null,requesting=false,epoch=0,interval=null,lastRequest=0,mode='xy';
+ function render(){dot.style.left=`${(pan+75)/150*100}%`;dot.style.top=`${(tilt+60)/120*100}%`;readout.textContent=`P ${Math.round(pan)}° · T ${Math.round(tilt)}°`}
+ function statusText(s){status.textContent=s;status.title=s}
+ async function send(p,t,version){requesting=true;lastRequest=Date.now();try{await sendCommand('head','position',{pan:Math.round(p),tilt:Math.round(t)});if(version===epoch)statusText('')}catch(e){statusText('!');console.error('[HEAD XY]',e)}finally{requesting=false}}
+ function tick(){if(mode!=='xy'||requesting)return;const dp=pan-cmdPan,dt=tilt-cmdTilt;if(Math.abs(dp)<.4&&Math.abs(dt)<.4)return;
+  const length=Math.hypot(dp,dt),step=Math.min(length,4);cmdPan+=dp/length*step;cmdTilt+=dt/length*step;send(cmdPan,cmdTilt,epoch)}
+ function start(){if(interval===null)interval=setInterval(tick,160)}
+ function point(e){const r=pad.getBoundingClientRect();if(!r.width||!r.height)return;pan=clamp((e.clientX-r.left)/r.width*150-75,-75,75);tilt=clamp((e.clientY-r.top)/r.height*120-60,-60,60);epoch++;render();start()}
+ pad.addEventListener('pointerdown',e=>{if(active!==null)return;e.preventDefault();active=e.pointerId;pad.setPointerCapture(e.pointerId);point(e)});
  pad.addEventListener('pointermove',e=>{if(active===e.pointerId){e.preventDefault();point(e)}});
- const finish=e=>{if(active!==e.pointerId)return;point(e);active=null;schedule(true)};pad.addEventListener('pointerup',finish);pad.addEventListener('pointercancel',e=>{if(active===e.pointerId){active=null;schedule(true)}});
- pad.addEventListener('keydown',e=>{const step=e.shiftKey?10:5;if(e.key==='ArrowLeft')pan=clamp(pan-step,-75,75);else if(e.key==='ArrowRight')pan=clamp(pan+step,-75,75);else if(e.key==='ArrowUp')tilt=clamp(tilt-step,-60,60);else if(e.key==='ArrowDown')tilt=clamp(tilt+step,-60,60);else return;e.preventDefault();dirty++;render();schedule(true)});
- async function load(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;const v=dirty;try{const r=await fetch('/state',{cache:'no-store'});if(!r.ok)return;const data=await r.json();if(v!==dirty||active!==null||waiting)return;const p=data.servo?.pan?.target,t=data.servo?.tilt?.target;if(Number.isFinite(p)&&Number.isFinite(t)){pan=clamp(p,-75,75);tilt=clamp(t,-60,60);render()}}catch(error){console.warn('[HEAD XY] state',error)}}
- for(const id of ['head-center','head-road'])document.getElementById(id)?.addEventListener('click',()=>{dirty++;setTimeout(load,500)});
- document.addEventListener('transportchange',load);render();load();
+ pad.addEventListener('pointerup',e=>{if(active===e.pointerId){point(e);active=null}});
+ pad.addEventListener('pointercancel',e=>{if(active===e.pointerId)active=null});
+ pad.addEventListener('keydown',e=>{const n=e.shiftKey?10:5;if(e.key==='ArrowLeft')pan=clamp(pan-n,-75,75);else if(e.key==='ArrowRight')pan=clamp(pan+n,-75,75);else if(e.key==='ArrowUp')tilt=clamp(tilt-n,-60,60);else if(e.key==='ArrowDown')tilt=clamp(tilt+n,-60,60);else return;e.preventDefault();epoch++;render();start()});
+ async function loadOffsets(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;try{const r=await fetch('/admin/servos/offsets',{cache:'no-store'});if(r.ok){const d=await r.json();offsetPan=Number(d.pan)||0;offsetTilt=Number(d.tilt)||0}}catch(e){console.warn('[HEAD OFFSETS]',e)}}
+ async function load(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;const version=epoch;try{await loadOffsets();const r=await fetch('/state',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(version!==epoch||active!==null||requesting)return;const p=d.servo?.pan?.target,t=d.servo?.tilt?.target;if(Number.isFinite(p)&&Number.isFinite(t)){pan=cmdPan=clamp(p-offsetPan,-75,75);tilt=cmdTilt=clamp(t-offsetTilt,-60,60);render()}}catch(e){console.warn('[HEAD XY STATE]',e)}}
+ const setMode=v=>{mode=v;card.classList.toggle('head-xy-card',v==='xy');card.classList.toggle('head-dpad-card',v==='dpad');layout.hidden=v!=='xy';readout.hidden=v!=='xy';if(v==='dpad'){restore();card.append(calibrate,missile);toggle.textContent='⊞';toggle.title='Switch to XY head pad'}else{place();toggle.textContent='✣';toggle.title='Switch to original D-pad';load()}toggle.setAttribute('aria-label',toggle.title);localStorage.setItem('spy_head_mode',v)};
+ toggle.onclick=()=>setMode(mode==='xy'?'dpad':'xy');
+ for(const id of ['head-center','head-road'])document.getElementById(id)?.addEventListener('click',()=>{epoch++;setTimeout(load,450)});
+ document.addEventListener('transportchange',load);
+ setMode(localStorage.getItem('spy_head_mode')==='dpad'?'dpad':'xy');render();load();
 })();
