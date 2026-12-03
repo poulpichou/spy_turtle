@@ -43,7 +43,7 @@
   slider.onchange=()=>save(slider.value);zero.onclick=()=>save(0);
  };
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let pan=0,tilt=0,cmdPan=0,cmdTilt=0,offsetPan=0,offsetTilt=0,active=null,requesting=false,epoch=0,interval=null,lastRequest=0,mode='xy',presetPending=false;
- function render(){dot.style.left=`${(pan+75)/150*100}%`;dot.style.top=`${(tilt+60)/120*100}%`;readout.textContent=`P ${Math.round(pan)}° · T ${Math.round(tilt)}°`}
+ function render(){dot.style.left=`${(pan+75)/150*100}%`;dot.style.top=`${(tilt+60)/120*100}%`;readout.textContent=`${Math.round(pan)}°·${Math.round(tilt)}°`}
  function statusText(s){status.textContent=s;status.title=s}
  let inFlight=false,queued=null,sendTimer=null;
  function transmit(){

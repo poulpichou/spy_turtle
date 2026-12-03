@@ -69,3 +69,7 @@
 #right-panel .media-card #photo-button,#right-panel .media-card #listen-button,#left-panel .quick-actions-card #record-message,#left-panel .quick-actions-card #screen-message-button{box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;margin:0!important;padding:0!important;font-size:18px!important;display:flex!important;align-items:center!important;justify-content:center!important}
 #right-panel .media-card #photo-button,#right-panel .media-card #listen-button,#left-panel .quick-actions-card #record-message{border-radius:50%!important}
 #left-panel .quick-actions-card #screen-message-button{border-radius:12px!important}
+
+/* V55: five action buttons reduced by 20% (44px to 35.2px). */
+#right-panel .media-card #photo-button,#right-panel .media-card #listen-button,#right-panel .media-card #head-missile,#left-panel .quick-actions-card #record-message,#left-panel .quick-actions-card #screen-message-button{flex:0 0 35.2px!important;width:35.2px!important;height:35.2px!important;min-width:35.2px!important;min-height:35.2px!important;max-width:35.2px!important;max-height:35.2px!important;font-size:14.4px!important}
+#left-panel .quick-actions-card #screen-message-button{border-radius:10px!important}
