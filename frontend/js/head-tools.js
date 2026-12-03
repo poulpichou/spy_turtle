@@ -13,12 +13,12 @@
  const slots=new Map(originals.map(id=>{const el=document.getElementById(id);const mark=document.createComment(id);el?.parentNode?.insertBefore(mark,el);return [id,mark]}));
  const old=card.querySelector('.head-xy-layout');if(old){for(const id of ['head-reset','head-center','head-road','head-missile']){const el=old.querySelector('#'+id);if(el)card.append(el)}old.remove()}card.querySelector('.head-xy-inline')?.remove();card.querySelector('#head-xy-open')?.remove();
  const toggle=document.createElement('button');toggle.id='head-mode-toggle';toggle.type='button';toggle.textContent='✣';toggle.title='Switch to original head D-pad';toggle.setAttribute('aria-label',toggle.title);
- const readout=document.createElement('span');readout.id='head-xy-readout';readout.textContent='P 0° · T 0°';
+ const readout=document.createElement('span');readout.id='head-xy-readout';readout.textContent=' P 0° .T 0°';
  heading?.prepend(toggle);heading?.append(readout);
  const layout=document.createElement('div');layout.className='head-xy-layout';layout.innerHTML='<div class="head-xy-pad" id="head-xy-pad" tabindex="0" role="group" aria-label="Pan and tilt position"><span class="head-xy-cross-h"></span><span class="head-xy-cross-v"></span><span id="head-xy-dot"></span><span id="head-xy-status" role="status"></span></div><div class="head-xy-shortcuts"></div>';
  heading?.insertAdjacentElement('afterend',layout);
  const tools=layout.querySelector('.head-xy-shortcuts'),pad=layout.querySelector('#head-xy-pad'),dot=layout.querySelector('#head-xy-dot'),status=layout.querySelector('#head-xy-status');
- let missile=document.getElementById('head-missile');if(!missile){missile=document.createElement('button');missile.id='head-missile';missile.type='button';missile.textContent='🚀';missile.title='Random robot sound';missile.onclick=async()=>{if(missile.disabled)return;missile.disabled=true;try{const sounds=['robot1','robot2','robot3','robot4'];await sendCommand('sound',sounds[Math.floor(Math.random()*sounds.length)])}catch(e){console.error('[HEAD SOUND]',e)}finally{missile.disabled=false}}}
+ let missile=document.getElementById('head-missile');if(!missile){missile=document.createElement('button');missile.id='head-missile';missile.type='button';missile.textContent='🚀';missile.title='Random robot sound';missile.onclick=null}
  const media=document.querySelector('#right-panel .media-card');if(media){const listen=document.getElementById('listen-button');if(listen)listen.after(missile);else media.append(missile)}
  const restore=()=>{for(const id of originals){const mark=slots.get(id),el=document.getElementById(id);if(mark?.parentNode&&el)mark.after(el)}let presets=legacyRow?.querySelector('.head-presets');if(!presets&&legacyRow){presets=document.createElement('span');presets.className='head-presets';legacyRow.insertBefore(presets,document.getElementById('head-right'))}for(const id of ['head-center','head-road']){const el=document.getElementById(id);if(el&&presets)presets.append(el)}};
  const place=()=>{tools.prepend(toggle);for(const id of ['head-reset','head-center','head-road']){const el=document.getElementById(id);if(el)tools.append(el)}};
@@ -43,7 +43,7 @@
   slider.onchange=()=>save(slider.value);zero.onclick=()=>save(0);
  };
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let pan=0,tilt=0,cmdPan=0,cmdTilt=0,offsetPan=0,offsetTilt=0,active=null,requesting=false,epoch=0,interval=null,lastRequest=0,mode='xy',presetPending=false;
- function render(){dot.style.left=`${(pan+75)/150*100}%`;dot.style.top=`${(tilt+60)/120*100}%`;readout.textContent=`${Math.round(pan)}°·${Math.round(tilt)}°`}
+ function render(){dot.style.left=`${(pan+75)/150*100}%`;dot.style.top=`${(tilt+60)/120*100}%`;readout.textContent=` P ${Math.round(pan)}° .T ${Math.round(tilt)}°`}
  function statusText(s){status.textContent=s;status.title=s}
  let inFlight=false,queued=null,sendTimer=null;
  function transmit(){
@@ -67,7 +67,7 @@
  pad.addEventListener('keydown',e=>{const n=e.shiftKey?10:5;if(e.key==='ArrowLeft')pan=clamp(pan-n,-75,75);else if(e.key==='ArrowRight')pan=clamp(pan+n,-75,75);else if(e.key==='ArrowUp')tilt=clamp(tilt-n,-60,60);else if(e.key==='ArrowDown')tilt=clamp(tilt+n,-60,60);else return;e.preventDefault();epoch++;render();queueSend(120)});
  async function loadOffsets(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;try{const r=await fetch('/admin/servos/offsets',{cache:'no-store'});if(r.ok){const d=await r.json();offsetPan=Number(d.pan)||0;offsetTilt=Number(d.tilt)||0}}catch(e){console.warn('[HEAD OFFSETS]',e)}}
  async function load(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;const version=epoch;try{await loadOffsets();const r=await fetch('/state',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(version!==epoch||active!==null||requesting)return;const p=d.servo?.pan?.target,t=d.servo?.tilt?.target;if(Number.isFinite(p)&&Number.isFinite(t)){pan=cmdPan=clamp(p-offsetPan,-75,75);tilt=cmdTilt=clamp(t-offsetTilt,-60,60);render()}}catch(e){console.warn('[HEAD XY STATE]',e)}}
- const setMode=v=>{epoch++;if(sendTimer!==null){clearTimeout(sendTimer);sendTimer=null}queued=null;presetPending=v==='dpad';mode=v;card.classList.toggle('head-xy-card',v==='xy');card.classList.toggle('head-dpad-card',v==='dpad');layout.hidden=v!=='xy';readout.hidden=v!=='xy';if(v==='dpad'){restore();card.append(toggle,calibrate);toggle.textContent='⊞';toggle.title='Switch to XY head pad'}else{place();toggle.textContent='✣';toggle.title='Switch to original D-pad';load()}toggle.setAttribute('aria-label',toggle.title);localStorage.setItem('spy_head_mode',v)};
+ const setMode=v=>{epoch++;if(sendTimer!==null){clearTimeout(sendTimer);sendTimer=null}queued=null;presetPending=v==='dpad';mode=v;card.classList.toggle('head-xy-card',v==='xy');card.classList.toggle('head-dpad-card',v==='dpad');layout.hidden=v!=='xy';readout.hidden=false;if(v==='dpad'){restore();card.append(toggle,calibrate);toggle.textContent='⊞';toggle.title='Switch to XY head pad'}else{place();toggle.textContent='✣';toggle.title='Switch to original D-pad';load()}toggle.setAttribute('aria-label',toggle.title);localStorage.setItem('spy_head_mode',v)};
  toggle.onclick=()=>setMode(mode==='xy'?'dpad':'xy');
  // Presets are expressed in calibrated coordinates, not physical servo angles.
  for(const [id,p,t] of [['head-center',0,0],['head-road',0,30]])document.getElementById(id)?.addEventListener('click',()=>{
@@ -75,6 +75,10 @@
   // The existing click handler sends the physical center/road command.
   // Hold the XY sender briefly so an old queued target cannot override it.
   setTimeout(()=>{presetPending=false;load()},650);
+ });
+ document.addEventListener('spyturtle:turtle-reset',()=>{
+  epoch++;if(sendTimer!==null){clearTimeout(sendTimer);sendTimer=null}queued=null;active=null;presetPending=false;
+  pan=cmdPan=0;tilt=cmdTilt=0;render();statusText('');
  });
  document.addEventListener('transportchange',load);
  setMode(localStorage.getItem('spy_head_mode')==='dpad'?'dpad':'xy');render();load();

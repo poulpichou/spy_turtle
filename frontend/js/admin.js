@@ -21,11 +21,11 @@ const adminResult=document.getElementById("admin-result");
                     const state=transportMode==="bluetooth"?await bluetoothAdminRequest("turtle_reset_status"):await (async()=>{
                         const check=await fetch('/admin/turtle/reset/status');if(!check.ok)throw Error('GPIO restart status unavailable');return check.json();
                     })();
-                    if(state.state==='ready'){adminResult.textContent='GPIO server restarted successfully';finished=true;break}
+                    if(state.state==='ready'){adminResult.textContent='GPIO server restarted successfully';document.dispatchEvent(new Event('spyturtle:turtle-reset'));finished=true;break}
                     if(state.state==='failed')throw Error(state.error||'GPIO restart failed');
                 }
                 if(!finished)throw Error('GPIO restart status timed out');
-            }else adminResult.textContent=data.ok?'Turtle reset completed':'Reset failed: '+JSON.stringify(data);
+            }else{adminResult.textContent=data.ok?'Turtle reset completed':'Reset failed: '+JSON.stringify(data);if(data.ok)document.dispatchEvent(new Event('spyturtle:turtle-reset'))}
         }catch(error){adminResult.textContent="Reset failed: "+error.message}
         finally{reset.disabled=false;if(headReset)headReset.disabled=false}
     };

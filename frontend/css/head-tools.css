@@ -87,3 +87,9 @@
 .head-control-card.head-xy-card>h2{padding-left:3px!important;padding-right:30px!important;justify-content:flex-start!important;gap:3px!important}
 .head-control-card.head-xy-card .head-xy-layout{width:calc(100% - 35px)!important;margin:5px 30px 0 5px!important}
 .head-xy-card .head-xy-pad #head-xy-dot{width:20px!important;height:20px!important}
+
+/* V57: left-aligned, readable PAN/TILT values in both Head modes. */
+.head-control-card>h2{justify-content:flex-start!important;text-align:left!important;padding-left:10px!important;padding-right:30px!important;gap:2px!important;white-space:nowrap!important}
+.head-control-card.head-xy-card>h2,.head-control-card.head-dpad-card>h2{justify-content:flex-start!important;padding-left:10px!important;padding-right:30px!important}
+.head-control-card #head-xy-readout,.head-control-card.head-xy-card #head-xy-readout{display:inline!important;font-size:9px!important;font-weight:normal!important;white-space:pre!important}
+.head-control-card #head-position{display:none!important}
