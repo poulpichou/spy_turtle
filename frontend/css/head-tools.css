@@ -57,3 +57,15 @@
 .head-control-card.head-xy-card .head-xy-layout{height:calc(var(--spy-head-height,151px) - 42px)!important;min-height:0!important;max-height:none!important;width:calc(100% - 37px)!important;margin:5px 32px 0 5px!important;align-self:flex-start!important}
 .head-control-card.head-xy-card .head-xy-shortcuts{right:5px!important;top:5px!important;bottom:5px!important}
 .head-control-card #head-missile,.head-xy-card .head-xy-shortcuts #head-missile{right:5px!important;bottom:5px!important;top:auto!important;left:auto!important}
+
+/* V54: matching monochrome joystick aesthetics and shared bottom action buttons. */
+.head-xy-card .head-xy-pad{background:radial-gradient(circle,#333 0%,#202020 85%)!important;border:2px solid #777!important;border-radius:8px!important;box-shadow:inset 0 0 8px #0008!important}
+.head-xy-card .head-xy-cross-h,.head-xy-card .head-xy-cross-v{background:#999!important;opacity:.5!important}
+.head-xy-card .head-xy-cross-h{height:1px!important;left:10%!important;right:10%!important}
+.head-xy-card .head-xy-cross-v{width:1px!important;top:10%!important;bottom:10%!important}
+.head-xy-card .head-xy-pad #head-xy-dot{width:16px!important;height:16px!important;box-sizing:border-box!important;background:#aaa!important;border:3px solid #e5e5e5!important;border-radius:50%!important;box-shadow:0 2px 12px #0008!important}
+#right-panel .media-card #head-missile{position:static!important;inset:auto!important;z-index:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;margin:0!important;padding:0!important;border-radius:50%!important;background:#333!important;border:0!important;color:#fff!important;font-size:18px!important;line-height:1!important;touch-action:manipulation!important}
+#right-panel .media-card{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-evenly!important;gap:3px!important}
+#right-panel .media-card #photo-button,#right-panel .media-card #listen-button,#left-panel .quick-actions-card #record-message,#left-panel .quick-actions-card #screen-message-button{box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;margin:0!important;padding:0!important;font-size:18px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#right-panel .media-card #photo-button,#right-panel .media-card #listen-button,#left-panel .quick-actions-card #record-message{border-radius:50%!important}
+#left-panel .quick-actions-card #screen-message-button{border-radius:12px!important}
