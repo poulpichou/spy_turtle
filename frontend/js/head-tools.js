@@ -1,7 +1,14 @@
-/* V52: compact XY / original D-pad toggle, calibrated targets, softened movement. */
+/* V53: compact XY / original D-pad toggle, calibrated targets, softened movement. */
 (()=>{
  const card=document.querySelector('.head-control-card'),calibrate=document.getElementById('head-reset');if(!card||!calibrate)return;
  const heading=card.querySelector('h2'),legacyRow=card.querySelector('.button-row');
+ // Track the actual Movement card height so right and left cards always align.
+ const movement=document.querySelector('#left-panel .dpad-card')||document.querySelector('#left-panel .movement-card');
+ function syncHeadHeight(){if(!movement)return;const h=movement.getBoundingClientRect().height;if(h>70)card.style.setProperty('--spy-head-height',`${h}px`)}
+ syncHeadHeight();
+ if(movement&&typeof ResizeObserver!=='undefined')new ResizeObserver(syncHeadHeight).observe(movement);
+ window.addEventListener('resize',syncHeadHeight);
+
  const originals=['head-up','head-down','head-left','head-right','head-center','head-road'];
  const slots=new Map(originals.map(id=>{const el=document.getElementById(id);const mark=document.createComment(id);el?.parentNode?.insertBefore(mark,el);return [id,mark]}));
  const old=card.querySelector('.head-xy-layout');if(old){for(const id of ['head-reset','head-center','head-road','head-missile']){const el=old.querySelector('#'+id);if(el)card.append(el)}old.remove()}card.querySelector('.head-xy-inline')?.remove();card.querySelector('#head-xy-open')?.remove();

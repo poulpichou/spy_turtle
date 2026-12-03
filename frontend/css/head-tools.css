@@ -51,3 +51,9 @@
 .head-control-card.head-dpad-card #head-up{margin:0 auto!important}
 .head-control-card.head-dpad-card>.button-row{margin:0 auto!important}
 .head-control-card.head-dpad-card #head-down{margin:0 auto!important}
+
+/* V53: match Movement height, smaller inset XY pad, identical rocket location. */
+.head-control-card{height:var(--spy-head-height,151px)!important;min-height:var(--spy-head-height,151px)!important;max-height:var(--spy-head-height,151px)!important;flex:0 0 var(--spy-head-height,151px)!important}
+.head-control-card.head-xy-card .head-xy-layout{height:calc(var(--spy-head-height,151px) - 42px)!important;min-height:0!important;max-height:none!important;width:calc(100% - 37px)!important;margin:5px 32px 0 5px!important;align-self:flex-start!important}
+.head-control-card.head-xy-card .head-xy-shortcuts{right:5px!important;top:5px!important;bottom:5px!important}
+.head-control-card #head-missile,.head-xy-card .head-xy-shortcuts #head-missile{right:5px!important;bottom:5px!important;top:auto!important;left:auto!important}
