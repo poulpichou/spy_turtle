@@ -110,19 +110,19 @@ def speak(text):
 def look_left():
     log.info("[API] camera left");instance=interact("head_left")
     if instance.brain:instance.brain.moods.manual_head_override()
-    instance.servo.look_left();trace_actuator("SERVO","left")
+    instance.servo.look_left()
 def look_right():
     log.info("[API] camera right");instance=interact("head_right")
     if instance.brain:instance.brain.moods.manual_head_override()
-    instance.servo.look_right();trace_actuator("SERVO","right")
+    instance.servo.look_right()
 def look_up():
     log.info("[API] camera up");instance=interact("head_up")
     if instance.brain:instance.brain.moods.manual_head_override()
-    instance.servo.look_up();trace_actuator("SERVO","up")
+    instance.servo.look_up()
 def look_down():
     log.info("[API] camera down");instance=interact("head_down")
     if instance.brain:instance.brain.moods.manual_head_override()
-    instance.servo.look_down();trace_actuator("SERVO","down")
+    instance.servo.look_down()
 def head_position(pan,tilt):
     instance=interact('head_position')
     if instance.brain:instance.brain.moods.manual_head_override()

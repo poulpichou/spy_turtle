@@ -35,3 +35,19 @@
 .head-control-card #head-missile,.head-xy-card .head-xy-shortcuts #head-missile{background:#353535!important;border-color:#555!important;color:#eee!important}
 .head-xy-card #head-xy-readout{font-size:8px}
 .head-xy-card #head-position{display:none!important}
+
+/* V52: identical card footprint in XY and D-pad; fixed rocket position. */
+.head-control-card{height:151px!important;min-height:151px!important;max-height:151px!important;box-sizing:border-box!important;flex:0 0 151px!important;overflow:hidden!important;gap:2px!important}
+.head-control-card>h2{height:20px!important;min-height:20px!important;flex:0 0 20px!important;line-height:20px!important}
+.head-control-card.head-xy-card>h2{padding-left:21px!important;padding-right:25px!important}
+.head-control-card #head-mode-toggle{top:5px!important;left:5px!important}
+.head-control-card.head-xy-card .head-xy-layout{height:106px!important;min-height:106px!important;max-height:106px!important;width:calc(100% - 27px)!important;margin:0 27px 0 0!important;align-self:flex-start!important}
+.head-control-card.head-xy-card .head-xy-shortcuts{position:absolute!important;right:5px!important;top:5px!important;bottom:5px!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important}
+.head-xy-card .head-xy-shortcuts #head-reset{order:0!important;height:23px!important}
+.head-xy-card .head-xy-shortcuts #head-center{order:1!important;height:18px!important;min-height:18px!important;line-height:16px!important}
+.head-xy-card .head-xy-shortcuts #head-road{order:2!important;height:18px!important;min-height:18px!important;line-height:16px!important}
+.head-xy-card .head-xy-shortcuts #head-missile{order:3!important;margin-top:auto!important}
+.head-control-card #head-missile,.head-xy-card .head-xy-shortcuts #head-missile{position:absolute!important;right:5px!important;bottom:5px!important;top:auto!important;width:23px!important;height:24px!important;min-width:23px!important;max-width:23px!important;min-height:24px!important;max-height:24px!important;box-sizing:border-box!important;background:#353535!important;border:1px solid #555!important;border-radius:5px!important;color:#eee!important;font-size:12px!important;line-height:22px!important;padding:0!important;margin:0!important;z-index:6!important}
+.head-control-card.head-dpad-card #head-up{margin:0 auto!important}
+.head-control-card.head-dpad-card>.button-row{margin:0 auto!important}
+.head-control-card.head-dpad-card #head-down{margin:0 auto!important}
