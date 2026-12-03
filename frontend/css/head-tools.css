@@ -73,3 +73,17 @@
 /* V55: five action buttons reduced by 20% (44px to 35.2px). */
 #right-panel .media-card #photo-button,#right-panel .media-card #listen-button,#right-panel .media-card #head-missile,#left-panel .quick-actions-card #record-message,#left-panel .quick-actions-card #screen-message-button{flex:0 0 35.2px!important;width:35.2px!important;height:35.2px!important;min-width:35.2px!important;min-height:35.2px!important;max-width:35.2px!important;max-height:35.2px!important;font-size:14.4px!important}
 #left-panel .quick-actions-card #screen-message-button{border-radius:10px!important}
+
+/* V56: four uniform head buttons in a right-hand column, in both modes. */
+.head-control-card{--head-button:24px}
+.head-control-card #head-mode-toggle,.head-control-card #head-reset,.head-xy-card .head-xy-shortcuts #head-mode-toggle,.head-xy-card .head-xy-shortcuts #head-reset,.head-xy-card .head-xy-shortcuts #head-center,.head-xy-card .head-xy-shortcuts #head-road{box-sizing:border-box!important;width:var(--head-button)!important;height:var(--head-button)!important;min-width:var(--head-button)!important;min-height:var(--head-button)!important;max-width:var(--head-button)!important;max-height:var(--head-button)!important;margin:0!important;padding:0!important;border:1px solid #666!important;border-radius:6px!important;background:#353535!important;color:#eee!important;font-size:13px!important;line-height:22px!important;flex:none!important}
+.head-control-card.head-xy-card .head-xy-shortcuts{position:absolute!important;top:5px!important;right:5px!important;bottom:auto!important;left:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important;height:auto!important;width:var(--head-button)!important;z-index:6!important}
+.head-control-card.head-xy-card .head-xy-shortcuts #head-mode-toggle,.head-control-card.head-xy-card .head-xy-shortcuts #head-reset{position:static!important;inset:auto!important;order:0!important}
+.head-control-card.head-xy-card .head-xy-shortcuts #head-reset{order:1!important}
+.head-control-card.head-xy-card .head-xy-shortcuts #head-center{order:2!important}
+.head-control-card.head-xy-card .head-xy-shortcuts #head-road{order:3!important}
+.head-control-card.head-dpad-card #head-mode-toggle{position:absolute!important;top:5px!important;right:5px!important;left:auto!important;z-index:6!important}
+.head-control-card.head-dpad-card #head-reset{position:absolute!important;top:32px!important;right:5px!important;left:auto!important;z-index:6!important}
+.head-control-card.head-xy-card>h2{padding-left:3px!important;padding-right:30px!important;justify-content:flex-start!important;gap:3px!important}
+.head-control-card.head-xy-card .head-xy-layout{width:calc(100% - 35px)!important;margin:5px 30px 0 5px!important}
+.head-xy-card .head-xy-pad #head-xy-dot{width:20px!important;height:20px!important}
