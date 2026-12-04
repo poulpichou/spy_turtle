@@ -1,3 +1,4 @@
+/* V58 idle controls */
 /* V56: compact XY / original D-pad toggle, calibrated targets, softened movement. */
 (()=>{
  const card=document.querySelector('.head-control-card'),calibrate=document.getElementById('head-reset');if(!card||!calibrate)return;
@@ -23,7 +24,7 @@
  const restore=()=>{for(const id of originals){const mark=slots.get(id),el=document.getElementById(id);if(mark?.parentNode&&el)mark.after(el)}let presets=legacyRow?.querySelector('.head-presets');if(!presets&&legacyRow){presets=document.createElement('span');presets.className='head-presets';legacyRow.insertBefore(presets,document.getElementById('head-right'))}for(const id of ['head-center','head-road']){const el=document.getElementById(id);if(el&&presets)presets.append(el)}};
  const place=()=>{tools.prepend(toggle);for(const id of ['head-reset','head-center','head-road']){const el=document.getElementById(id);if(el)tools.append(el)}};
  calibrate.textContent='↔';calibrate.title='PAN / TILT center offsets';calibrate.setAttribute('aria-label',calibrate.title);
- calibrate.onclick=async()=>{
+ calibrate.onclick=async()=>{if(window.spyTurtleIdle)return;
   if(document.querySelector('.spy-head-calibration-modal'))return;
   const panControl=document.getElementById('pan-center-slider')?.closest('.admin-slider');if(!panControl)return;
   const parent=panControl.parentNode,next=panControl.nextSibling;
@@ -47,7 +48,7 @@
  function statusText(s){status.textContent=s;status.title=s}
  let inFlight=false,queued=null,sendTimer=null;
  function transmit(){
-  if(mode!=='xy'||presetPending)return;
+  if(mode!=='xy'||presetPending||window.spyTurtleIdle)return;
   queued={pan:Math.round(pan),tilt:Math.round(tilt),version:epoch};
   if(inFlight)return;
   const run=async()=>{
@@ -59,12 +60,12 @@
   };run();
  }
  function queueSend(delay=0){if(sendTimer!==null)clearTimeout(sendTimer);sendTimer=setTimeout(()=>{sendTimer=null;transmit()},delay)}
- function point(e){const r=pad.getBoundingClientRect();if(!r.width||!r.height)return;pan=clamp((e.clientX-r.left)/r.width*150-75,-75,75);tilt=clamp((e.clientY-r.top)/r.height*120-60,-60,60);epoch++;render()}
- pad.addEventListener('pointerdown',e=>{if(active!==null)return;e.preventDefault();active=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch{}point(e)});
+ function point(e){if(window.spyTurtleIdle)return;const r=pad.getBoundingClientRect();if(!r.width||!r.height)return;pan=clamp((e.clientX-r.left)/r.width*150-75,-75,75);tilt=clamp((e.clientY-r.top)/r.height*120-60,-60,60);epoch++;render()}
+ pad.addEventListener('pointerdown',e=>{if(active!==null||window.spyTurtleIdle)return;e.preventDefault();active=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch{}point(e)});
  pad.addEventListener('pointermove',e=>{if(active===e.pointerId){e.preventDefault();point(e)}});
  pad.addEventListener('pointerup',e=>{if(active===e.pointerId){point(e);active=null;queueSend()}});
  pad.addEventListener('pointercancel',e=>{if(active===e.pointerId){active=null;queueSend()}});
- pad.addEventListener('keydown',e=>{const n=e.shiftKey?10:5;if(e.key==='ArrowLeft')pan=clamp(pan-n,-75,75);else if(e.key==='ArrowRight')pan=clamp(pan+n,-75,75);else if(e.key==='ArrowUp')tilt=clamp(tilt-n,-60,60);else if(e.key==='ArrowDown')tilt=clamp(tilt+n,-60,60);else return;e.preventDefault();epoch++;render();queueSend(120)});
+ pad.addEventListener('keydown',e=>{if(window.spyTurtleIdle){e.preventDefault();return}const n=e.shiftKey?10:5;if(e.key==='ArrowLeft')pan=clamp(pan-n,-75,75);else if(e.key==='ArrowRight')pan=clamp(pan+n,-75,75);else if(e.key==='ArrowUp')tilt=clamp(tilt-n,-60,60);else if(e.key==='ArrowDown')tilt=clamp(tilt+n,-60,60);else return;e.preventDefault();epoch++;render();queueSend(120)});
  async function loadOffsets(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;try{const r=await fetch('/admin/servos/offsets',{cache:'no-store'});if(r.ok){const d=await r.json();offsetPan=Number(d.pan)||0;offsetTilt=Number(d.tilt)||0}}catch(e){console.warn('[HEAD OFFSETS]',e)}}
  async function load(){if(typeof transportMode!=='undefined'&&transportMode==='bluetooth')return;const version=epoch;try{await loadOffsets();const r=await fetch('/state',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(version!==epoch||active!==null||requesting)return;const p=d.servo?.pan?.target,t=d.servo?.tilt?.target;if(Number.isFinite(p)&&Number.isFinite(t)){pan=cmdPan=clamp(p-offsetPan,-75,75);tilt=cmdTilt=clamp(t-offsetTilt,-60,60);render()}}catch(e){console.warn('[HEAD XY STATE]',e)}}
  const setMode=v=>{epoch++;if(sendTimer!==null){clearTimeout(sendTimer);sendTimer=null}queued=null;presetPending=v==='dpad';mode=v;card.classList.toggle('head-xy-card',v==='xy');card.classList.toggle('head-dpad-card',v==='dpad');layout.hidden=v!=='xy';readout.hidden=false;if(v==='dpad'){restore();card.append(toggle,calibrate);toggle.textContent='⊞';toggle.title='Switch to XY head pad'}else{place();toggle.textContent='✣';toggle.title='Switch to original D-pad';load()}toggle.setAttribute('aria-label',toggle.title);localStorage.setItem('spy_head_mode',v)};
@@ -80,6 +81,7 @@
   epoch++;if(sendTimer!==null){clearTimeout(sendTimer);sendTimer=null}queued=null;active=null;presetPending=false;
   pan=cmdPan=0;tilt=cmdTilt=0;render();statusText('');
  });
+ document.addEventListener('spyturtle:idle-ui',e=>{const idle=!!e.detail.idle;if(idle){epoch++;if(sendTimer!==null){clearTimeout(sendTimer);sendTimer=null}queued=null;active=null}pad.classList.toggle('spy-idle-disabled',idle);for(const id of ['head-reset','head-center','head-road']){const b=document.getElementById(id);if(b)b.disabled=idle}});
  document.addEventListener('transportchange',load);
  setMode(localStorage.getItem('spy_head_mode')==='dpad'?'dpad':'xy');render();load();
 })();

@@ -1,0 +1,5 @@
+/* V58: disabled manual controls, while mode switches and system menu arrow remain active. */
+#drive-joystick.spy-idle-disabled,.head-xy-pad.spy-idle-disabled{pointer-events:none!important;opacity:.38!important;filter:grayscale(1)!important;cursor:not-allowed!important}
+#drive-card.spy-idle-manual #drive-dpad button,.head-control-card.spy-idle-manual #head-up,.head-control-card.spy-idle-manual #head-down,.head-control-card.spy-idle-manual #head-left,.head-control-card.spy-idle-manual #head-right{opacity:.38!important;filter:grayscale(1)!important}
+#drive-card #drive-turbo:disabled,.head-control-card button:disabled,#right-panel .media-card #head-missile:disabled,.spy-system-tile .spy-tile-main:disabled{opacity:.38!important;filter:grayscale(1)!important;cursor:not-allowed!important}
+.spy-system-tile .spy-tile-arrow:not(:disabled){opacity:1!important;filter:none!important}

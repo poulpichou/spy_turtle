@@ -1,3 +1,4 @@
+/* V58 idle controls */
 (() => {
     const pad=document.getElementById("drive-joystick"),knob=document.getElementById("drive-knob"),toggle=document.getElementById("drive-mode-toggle"),dpad=document.getElementById("drive-dpad");
     if(!pad||!knob||!toggle||!dpad)return;
@@ -17,13 +18,14 @@
     }
     window.spySyncDriveSpeed=syncSpeed;
     boost.addEventListener("click",async()=>{
+        if(boost.disabled||window.spyTurtleIdle)return;
         if(pending)return;
         const index=levels.indexOf(current),next=levels[(index+1)%levels.length];pending=true;boost.disabled=true;
         try{
             const data=await (typeof adminPost==="function"?adminPost("/admin/motors/speed",{speed:next}):turtleRequest("/admin/motors/speed",{speed:next}));
             syncSpeed(data.speed);if(typeof driveSpeedSlider!=="undefined"&&driveSpeedSlider){driveSpeedSlider.value=data.speed;if(typeof showDriveSpeed==="function")showDriveSpeed(data.speed)}
         }catch(error){console.warn("[MOTOR SPEED]",error);if(typeof adminResult!=="undefined"&&adminResult)adminResult.textContent="Motor speed: "+error.message}
-        finally{pending=false;boost.disabled=false}
+        finally{pending=false;boost.disabled=!!window.spyTurtleIdle}
     });
     if(typeof adminGet==="function")adminGet("/admin/motors/speed").then(data=>syncSpeed(data.speed)).catch(error=>console.warn("[MOTOR SPEED]",error));
     boost.addEventListener("contextmenu",e=>e.preventDefault());
@@ -43,7 +45,7 @@
         return [forward+turn,forward-turn].map(v=>Math.round(clamp(v,-1,1)*1000)/1000);
     }
     async function tick(){
-        if(!active||busy)return;
+        if(!active||busy||window.spyTurtleIdle)return;
         if(transportMode==="bluetooth"&&bluetoothPending>1)return;
         const [left,right]=speeds();
         busy=true;
@@ -64,7 +66,7 @@
         if(wasActive)sendCommand("move","stop").catch(error=>console.warn("[SAFETY] Joystick stop failed; watchdog fallback",error));
     }
     pad.addEventListener("pointerdown",event=>{
-        if(pointer!==null)return;
+        if(pointer!==null||window.spyTurtleIdle)return;
         event.preventDefault();if(typeof releaseMovement==="function"&&heldDirection)releaseMovement();
         pointer=event.pointerId;active=true;pad.setPointerCapture(pointer);move(event);tick();timer=setInterval(tick,300);
     });
@@ -80,5 +82,6 @@
     window.addEventListener("blur",release);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)release()});
     document.addEventListener("transportchange",()=>{release();if(typeof adminGet==="function")adminGet("/admin/motors/speed").then(data=>syncSpeed(data.speed)).catch(error=>console.warn("[MOTOR SPEED]",error))});
+    document.addEventListener("spyturtle:idle-ui",e=>{if(e.detail.idle)release();boost.disabled=!!e.detail.idle;pad.classList.toggle("spy-idle-disabled",!!e.detail.idle)});
     render();
 })();

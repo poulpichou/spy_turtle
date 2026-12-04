@@ -1,3 +1,4 @@
+/* V58 idle controls */
 // [SHELL DIAG PATCH]
 const adminResult=document.getElementById("admin-result");
 (function(){
@@ -7,6 +8,7 @@ const adminResult=document.getElementById("admin-result");
     const headReset=document.getElementById("head-reset");
     if(headReset)headReset.onclick=()=>document.getElementById("head-center")?.click();
     reset.onclick=async()=>{
+        if(reset.disabled)return;
         reset.disabled=true;if(headReset)headReset.disabled=true;
         try{
             const data=transportMode==="bluetooth"?await bluetoothAdminRequest("turtle_reset"):await (async()=>{
@@ -57,7 +59,7 @@ const powerButtons={back_screen:document.getElementById("back-screen-toggle"),ey
 const powerSelects={back_screen:"shell-select",eyes:"face-select",shell_light:"led-select"};
 const localFeatureButtons={animation:{button:document.getElementById("animation-toggle"),select:"animation-select",card:".animation-card",storage:"spy_turtle_animation_enabled"},sound:{button:document.getElementById("sound-toggle"),select:"sound-select",card:".sound-card",storage:"spy_turtle_sound_enabled"}};
 const idleDirectionalIds=["forward","backward","left","right","stop","head-up","head-down","head-left","head-right","head-center"];
-const idleControlIds=["photo-button","listen-button","record-message","screen-message-button"];
+const idleControlIds=["photo-button","listen-button","record-message","screen-message-button","head-road","head-reset","head-missile","drive-turbo"];
 let runtimePower={idle_mode:false,back_screen:true,eyes:true,shell_light:true,microphone_sensitivity:60};
 let localFeatures={animation:localStorage.getItem(localFeatureButtons.animation.storage)!=="false",sound:localStorage.getItem(localFeatureButtons.sound.storage)!=="false"};
 let wifiTimer=null;
@@ -138,6 +140,7 @@ function applyPowerState(state){
     document.dispatchEvent(new CustomEvent("turtlepowerchange",{detail:{...runtimePower}}));
     idleDirectionalIds.forEach(id=>{const button=document.getElementById(id);if(button)button.disabled=runtimePower.idle_mode});
     idleControlIds.forEach(id=>{const element=document.getElementById(id);if(element)element.disabled=runtimePower.idle_mode});
+    document.dispatchEvent(new CustomEvent("spyturtle:idle-ui",{detail:{idle:!!runtimePower.idle_mode}}));
     applyLocalFeature("animation");applyLocalFeature("sound");
     microSlider.value=runtimePower.microphone_sensitivity??60;showMicro(microSlider.value);
     if(typeof setDashboardIdle==="function")setDashboardIdle(runtimePower.idle_mode);
