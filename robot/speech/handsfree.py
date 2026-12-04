@@ -20,7 +20,7 @@ STOP=threading.Event()
 THREAD=None
 PROCESS=None
 PROCESS_LOCK=threading.RLock()
-STATE={'active':False,'phase':'idle','language':None,'question':'','answer':'','error':None,'capture_id':0,'last_audio':'','last_rms':0,'noise_rms':0,'threshold':0,'last_capture_seconds':0,'last_transcription':'','last_rejection':''}
+STATE={'active':False,'phase':'idle','language':None,'question':'','answer':'','error':None,'capture_id':0,'last_audio':'','last_rms':0,'noise_rms':0,'threshold':0,'last_capture_seconds':0,'last_transcription':'','last_rejection':'','mode':'manual','listen_timeout':None,'last_timing':{}}
 PROMPTS={'fr':'Spy Turtle, Oscar, Basile, Félix, Raspberry Pi, tortue, robot, hockey sur glace.','en':'Spy Turtle, Oscar, Basile, Felix, Raspberry Pi, turtle, robot, ice hockey.'}
 
 def status():
@@ -43,9 +43,10 @@ def stop():
         log.info('[CHAT CONTROL] speaker stopped')
     return status()
 
-def start(language=None):
+def start(language=None,timeout=None):
     global THREAD
     lang=language or tts.language()
+    if timeout is not None and not 1<=float(timeout)<=60:raise ValueError('Timeout must be 1..60 seconds')
     if lang not in ('fr','en'):raise ValueError('Unsupported language')
     with LOCK:
         if THREAD and THREAD.is_alive():raise RuntimeError('Hands-free chatbot already active')
@@ -53,8 +54,8 @@ def start(language=None):
         model=ROOT/f'tools/whisper.cpp/models/ggml-{"base" if lang=="fr" else "tiny"}.bin'
         if not binary.is_file() or not model.is_file():raise RuntimeError('Whisper model missing; run scripts/setup_whisper_benchmark.sh')
         if not settings.MICROPHONE_ENABLED:raise RuntimeError('Microphone disabled')
-        STOP.clear();STATE.update(active=True,phase='starting',language=lang,question='',answer='',error=None,capture_id=0,last_audio='',last_transcription='',last_rejection='')
-        THREAD=threading.Thread(target=worker,args=(lang,binary,model),name='handsfree-chat',daemon=True);THREAD.start()
+        STOP.clear();STATE.update(active=True,phase='starting',language=lang,question='',answer='',error=None,capture_id=0,last_audio='',last_transcription='',last_rejection='',mode='auto' if timeout else 'manual',listen_timeout=timeout,last_timing={})
+        THREAD=threading.Thread(target=worker,args=(lang,binary,model,timeout),name='handsfree-chat',daemon=True);THREAD.start()
     log.info(f'[CHAT VAD] started language={lang} device={settings.MICROPHONE_DEVICE} model={model.name} debug_audio={DEBUG_DIR}')
     return status()
 
@@ -67,21 +68,21 @@ def clear_process(process):
     with PROCESS_LOCK:
         if PROCESS is process:PROCESS=None
 
-def capture(capture_id):
+def capture(capture_id,timeout=None):
     rate=16000;frame_bytes=960;preroll=deque(maxlen=10);frames=[];speaking=False;silent=0
     cmd=['arecord','-q','-D',settings.MICROPHONE_DEVICE,'-f','S16_LE','-r','16000','-c','1','-t','raw']
     process=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     set_process(process)
-    started=time.monotonic();noise=180.0;peak=0;last_report=started;trigger=0;threshold=0
+    started=time.monotonic();noise=180.0;peak=0;last_report=started;trigger=0;threshold=0;triggered_at=None
     log.info(f'[CHAT VAD #{capture_id}] capture start pid={process.pid}')
     try:
-        while not STOP.is_set() and time.monotonic()-started<25:
+        while not STOP.is_set() and (speaking or time.monotonic()-started<(timeout or 25)):
             chunk=process.stdout.read(frame_bytes)
             if len(chunk)!=frame_bytes:raise RuntimeError(f'arecord ended unexpectedly: {process.stderr.read(300)!r}')
             level=audioop.rms(chunk,2);peak=max(peak,level);threshold=max(300,noise*3.0)
             if not speaking:
                 if level>threshold:
-                    speaking=True;trigger=level;frames=list(preroll);frames.append(chunk);silent=0;update(phase='listening')
+                    speaking=True;trigger=level;triggered_at=time.monotonic();frames=list(preroll);frames.append(chunk);silent=0;update(phase='listening')
                     log.info(f'[CHAT VAD #{capture_id}] TRIGGER rms={level} threshold={threshold:.0f} noise={noise:.0f}')
                 else:noise=0.98*noise+0.02*level;preroll.append(chunk)
             else:
@@ -103,7 +104,7 @@ def capture(capture_id):
         with wave.open(str(path),'wb') as wav:
             wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(rate);wav.writeframes(b''.join(frames))
         update(last_audio=str(path))
-        log.info(f'[CHAT VAD #{capture_id}] SAVED {path} duration={duration:.2f}s trigger={trigger} peak={peak} trailing_silence={silent*0.03:.2f}s')
+        log.info(f'[CHAT VAD #{capture_id}] SAVED {path} duration={duration:.2f}s wait_for_voice={triggered_at-started:.2f}s trigger={trigger} peak={peak} trailing_silence={silent*0.03:.2f}s')
         for old in sorted(DEBUG_DIR.glob('capture_*.wav'),key=lambda p:p.stat().st_mtime)[:-20]:old.unlink(missing_ok=True)
         return path
     finally:
@@ -113,7 +114,7 @@ def capture(capture_id):
         clear_process(process)
 
 def transcribe(path,lang,binary,model,capture_id):
-    cmd=[str(binary),'-m',str(model),'-f',str(path),'-l',lang,'-nt','-np','--prompt',PROMPTS[lang]]
+    cmd=[str(binary),'-m',str(model),'-f',str(path),'-l',lang,'-nt','-np','-t','2','--prompt',PROMPTS[lang]]
     started=time.monotonic();log.info(f'[CHAT STT #{capture_id}] start file={path.name} model={model.name}')
     process=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     set_process(process)
@@ -139,16 +140,19 @@ def wait_for_playback():
         STOP.wait(0.1)
     STOP.wait(1.5) # Do not immediately capture the tail of our own speaker output.
 
-def worker(lang,binary,model):
+def worker(lang,binary,model,timeout=None):
     last_activity=time.monotonic();capture_id=0;previous_question=''
     try:
         while not STOP.is_set() and time.monotonic()-last_activity<300:
             capture_id+=1;update(phase='waiting',capture_id=capture_id,question='',answer='',last_transcription='',last_rejection='')
-            path=capture(capture_id)
+            turn_start=time.monotonic();path=capture(capture_id,timeout);capture_s=time.monotonic()-turn_start
             if STOP.is_set():break
-            if path is None:continue
+            if path is None:
+                if timeout is not None:
+                    log.info(f'[CHAT FOLLOWUP] silence timeout={timeout}s -> auto stop');break
+                continue
             update(phase='transcribing')
-            question=transcribe(path,lang,binary,model,capture_id)
+            stt_start=time.monotonic();question=transcribe(path,lang,binary,model,capture_id);stt_s=time.monotonic()-stt_start
             update(last_transcription=question)
             if STOP.is_set():break
             if not question:
@@ -158,17 +162,21 @@ def worker(lang,binary,model):
                 log.warn(f'[CHAT STT #{capture_id}] rejected repeated transcription {question!r} (audio={path.name})');continue
             previous_question=question;last_activity=time.monotonic();update(phase='thinking',question=question,answer='')
             log.info(f'[CHAT LLM #{capture_id}] START question={question!r} audio={path.name}')
-            started=time.monotonic();result=conversation.ask(question,lang)
+            started=time.monotonic();result=conversation.ask(question,lang);llm_s=time.monotonic()-started
             log.info(f'[CHAT LLM #{capture_id}] DONE elapsed={time.monotonic()-started:.2f}s answer={result["answer"]!r}')
             if STOP.is_set():break
             update(phase='speaking',answer=result['answer'])
             log.info(f'[CHAT TTS #{capture_id}] START');started=time.monotonic()
-            tts.say(result['answer'],language=lang)
+            tts.say(result['answer'],language=lang);tts_prepare_s=time.monotonic()-started
             if STOP.is_set():
                 robot=get_robot()
                 if robot and robot.speaker:robot.speaker.stop()
                 break
             wait_for_playback()
+            playback_s=time.monotonic()-started-tts_prepare_s
+            timing={'capture':round(capture_s,2),'stt':round(stt_s,2),'llm':round(llm_s,2),'tts_prepare':round(tts_prepare_s,2),'playback_and_guard':round(playback_s,2),'total':round(time.monotonic()-turn_start,2)}
+            update(last_timing=timing)
+            log.info(f'[CHAT PIPELINE #{capture_id}] '+ ' '.join(f'{k}={v:.2f}s' for k,v in timing.items()))
             log.info(f'[CHAT TTS #{capture_id}] DONE elapsed={time.monotonic()-started:.2f}s')
     except Exception as error:
         log.error(f'[CHAT VOICE] {type(error).__name__}: {error}');update(error=f'{type(error).__name__}: {error}',phase='error')
