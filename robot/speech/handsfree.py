@@ -73,7 +73,7 @@ def capture(capture_id,timeout=None):
     cmd=['arecord','-q','-D',settings.MICROPHONE_DEVICE,'-f','S16_LE','-r','16000','-c','1','-t','raw']
     process=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     set_process(process)
-    started=time.monotonic();noise=180.0;peak=0;last_report=started;trigger=0;threshold=0;triggered_at=None
+    started=time.monotonic();noise=180.0;peak=0;last_report=started;trigger=0;threshold=0;triggered_at=None;triggered_at=None
     log.info(f'[CHAT VAD #{capture_id}] capture start pid={process.pid}')
     try:
         while not STOP.is_set() and (speaking or time.monotonic()-started<(timeout or 25)):
@@ -162,12 +162,12 @@ def worker(lang,binary,model,timeout=None):
                 log.warn(f'[CHAT STT #{capture_id}] rejected repeated transcription {question!r} (audio={path.name})');continue
             previous_question=question;last_activity=time.monotonic();update(phase='thinking',question=question,answer='')
             log.info(f'[CHAT LLM #{capture_id}] START question={question!r} audio={path.name}')
-            started=time.monotonic();result=conversation.ask(question,lang);llm_s=time.monotonic()-started
+            started=time.monotonic();result=conversation.ask(question,lang);llm_s=time.monotonic()-started;llm_s=time.monotonic()-started
             log.info(f'[CHAT LLM #{capture_id}] DONE elapsed={time.monotonic()-started:.2f}s answer={result["answer"]!r}')
             if STOP.is_set():break
             update(phase='speaking',answer=result['answer'])
             log.info(f'[CHAT TTS #{capture_id}] START');started=time.monotonic()
-            tts.say(result['answer'],language=lang);tts_prepare_s=time.monotonic()-started
+            tts.say(result['answer'],language=lang);tts_prepare_s=time.monotonic()-started;tts_prepare_s=time.monotonic()-started
             if STOP.is_set():
                 robot=get_robot()
                 if robot and robot.speaker:robot.speaker.stop()
