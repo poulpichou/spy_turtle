@@ -1,0 +1,7 @@
+{
+  "papa": {"birth_date": "1987-12-09", "name_day": "11-23"},
+  "maman": {"birth_date": "1989-04-08", "name_day": "08-11"},
+  "oscar": {"birth_date": "2020-01-30", "name_day": "02-03"},
+  "basile": {"birth_date": "2021-06-23", "name_day": "01-02"},
+  "felix": {"birth_date": "2024-01-22", "name_day": "02-12"}
+}

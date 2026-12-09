@@ -1,0 +1,4 @@
+{
+  "christmas": {"dates": ["12-24", "12-25"], "fr": ["Joyeux Noël !", "Passe un merveilleux Noël !", "J'espère que le Père Noël t'a réservé de belles surprises !"], "en": ["Merry Christmas!", "Have a wonderful Christmas!", "I hope Santa has some lovely surprises for you!"]},
+  "new_year": {"dates": ["12-31", "01-01"], "fr": ["Bonne année !", "Je te souhaite une année pleine de belles aventures !"], "en": ["Happy New Year!", "Wishing you a year full of wonderful adventures!"]}
+}
