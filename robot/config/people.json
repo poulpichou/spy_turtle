@@ -36,7 +36,7 @@
         "Salut {name} ! On bricole quelque chose ensemble ?",
         "Salut {name} ! Tu veux voir mes progrès de robot ?",
         "Salut {name} ! On imagine une nouvelle bande dessinée ?",
-        "Salut {name} ! Mission du jour : trouver un hippocampe !"
+        "Salut {name} ! On ne se ferait pas un nouveau projet ?"
       ],
       "en": [
         "Hi {name}! Fancy a bike ride?",
@@ -44,7 +44,7 @@
         "Hi {name}! Shall we build something together?",
         "Hi {name}! Want to see my robot progress?",
         "Hi {name}! Shall we invent a new comic?",
-        "Hi {name}! Today’s mission: find a seahorse!"
+        "Hi {name}! Shall we do a new project?"
       ]
     }
   },
@@ -183,7 +183,7 @@
         "Salut {name} ! Prêt pour un match de hockey ?",
         "Salut {name} ! On prépare une mission secrète ?",
         "Salut {name} ! On invente un immense trésor en or ?",
-        "Salut {name} ! Tu me racontes une histoire de panda ?"
+        "Salut {name} ! On ne se ferait pas un petit Crash?"
       ],
       "en": [
         "Hi {name}! Shall we go looking for pandas?",
@@ -191,7 +191,7 @@
         "Hi {name}! Ready for a hockey game?",
         "Hi {name}! Shall we plan a secret mission?",
         "Hi {name}! Shall we invent a giant golden treasure?",
-        "Hi {name}! Tell me a panda story!"
+        "Hi {name}! Shall we do a small Crash game?"
       ]
     }
   },
