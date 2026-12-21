@@ -34,7 +34,7 @@ function render(){
   const p=positions[i],{f,x,y,w,h}=p,cx=x+w/2,cy=y+h/2,size=Math.max(12,w),emojiBaseSize=Math.min(width*.28,Math.max(width*.14,size)),g=element('g');svg.append(g);
   const put=(value,px,py,scale,cls='spy-thought')=>emoji(g,value,px,py,scale,cls);
   if(viewPrefs.names&&f.name&&String(f.name).toLowerCase()!=='unknown'){
-   const name=element('text',{x:Math.max(2,x),y:Math.min(height-4,y+h+16),fill:'#ffffff','font-size':14,'font-weight':'bold','font-family':'Arial, sans-serif','paint-order':'stroke',stroke:'#151515','stroke-width':2},String(f.name));g.append(name);
+   const name=element('text',{x:Math.max(2,x),y:Math.min(height-4,y+h+16),fill:'#ffffff','font-size':14,'font-weight':'bold','font-family':'Arial, sans-serif','paint-order':'stroke',stroke:'#151515','stroke-width':2},(catalog.names||{})[String(f.name).toLowerCase()]||String(f.name));g.append(name);
   }
   if(exclusive.has(effect)){
    if(effect==='animals')put(animalFor(f._track),cx,cy,size*1.2,'');

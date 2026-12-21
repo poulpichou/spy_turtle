@@ -28,7 +28,12 @@ class Sentinel:
             self.last_greet[name]=now;self.greet(robot,name);break
     def greet(self,robot,name):
         lang=tts.language();phrases=self.config["phrases"].get(lang,self.config["phrases"]["en"])
-        phrase=random.choice(phrases).format(name=name.replace("_"," "))
+        try:
+            from robot.brain.people import greeting
+            phrase=greeting(name,lang,phrases)
+        except Exception as error:
+            log.warn(f"[SENTINEL PEOPLE] {error}")
+            phrase=random.choice(phrases).format(name=name.replace("_"," "))
         try:
             from robot.brain.greeting_calendar import calendar_greeting
             extra=calendar_greeting(name,lang)

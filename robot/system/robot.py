@@ -4,6 +4,7 @@ from robot.vision.face_recognition import vision as face_vision
 from robot.system.state import TurtleState
 from robot.system.power import PowerManager
 from robot.brain.sentinel import Sentinel
+from robot.vision.silent_sentinel import SilentSentinel
 
 class Robot:
     BATTERY_UPDATE_INTERVAL=2.0
@@ -32,6 +33,7 @@ class Robot:
         self._background_vision_running=False
         self.power=PowerManager(self)
         self.sentinel=Sentinel()
+        self.silent_sentinel=SilentSentinel(self.camera)
         self._update_battery(force=True)
         if self.face:self.face.play('neutral')
         from robot.utils.logger import log
@@ -89,10 +91,12 @@ class Robot:
         motion_watchdog()
         if self.motors and hasattr(self.motors,'update'):self.motors.update()
         if self.power.idle_mode:
+            self.silent_sentinel.set_enabled(False,"idle")
             self._update_battery(interval=self.IDLE_BATTERY_UPDATE_INTERVAL)
             if self.shell and hasattr(self.shell,'update_touch_only'):self.shell.update_touch_only()
             return
         self._update_battery()
+        self.silent_sentinel.tick()
         self._update_background_vision()
         self._update_ambient_audio()
         self.state.vision=face_vision.observations()

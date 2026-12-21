@@ -33,7 +33,7 @@ def close_robot(robot):
     try:
         if robot.motors:robot.motors.stop()
     except Exception as error:errors['motors_stop']=str(error)
-    for name in ('motors','servo','camera','thermal_camera','speaker','distance_sensor','environment_sensor','battery','leds'):
+    for name in ('silent_sentinel','motors','servo','camera','thermal_camera','speaker','distance_sensor','environment_sensor','battery','leds'):
         component=getattr(robot,name,None)
         if component is None:continue
         method=getattr(component,'close',None)

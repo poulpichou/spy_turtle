@@ -127,6 +127,13 @@
 /* V13: headlight color picker swatches must show their true colors. */
 .spy-grid-modal .spy-grid-colors,.spy-grid-modal .spy-grid-colors button{filter:none!important;opacity:1!important}
 
+/* Three controls share the last left-hand row, without adding height. */
+#spy-left-grid.spy-control-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+#spy-left-grid.spy-control-grid>.spy-tile{grid-column:span 3}
+#spy-left-grid.spy-control-grid>.spy-vision-segment{grid-column:1/-1}
+#spy-left-grid.spy-control-grid>.spy-tile:has(#automation-master),#spy-left-grid.spy-control-grid>.spy-silent-sentinel,#spy-left-grid.spy-control-grid>.spy-chat-tile{grid-column:span 2}
+#spy-left-grid.spy-control-grid .spy-silent-sentinel[data-grid-visual-state="on"]{border-color:#ffd54a!important;box-shadow:inset 0 0 0 1px #ffd54a!important}
+#spy-left-grid.spy-control-grid .spy-silent-sentinel[data-grid-visual-state="on"] button{filter:none!important;opacity:1!important}
 /* V14: show Restart, Reboot and Shutdown menu emoji in their original colors. */
 .spy-grid-popover button[data-spy-system-action="true"]{filter:none!important;opacity:1!important}
 

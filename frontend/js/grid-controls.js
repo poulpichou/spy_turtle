@@ -74,6 +74,9 @@ function syncVision(){
 }
 leftGrid.append(visionTile);
 relocateButton('automation-master',leftGrid,'🦾');
+const silent=tile('Silent Sentinel','📹',()=>window.spySilentSentinel?.toggle());
+silent.box.classList.add('spy-toggle-tile','spy-silent-sentinel');silent.main.id='silent-sentinel-toggle';
+silent.main.setAttribute('aria-pressed','false');silent.main.disabled=true;leftGrid.append(silent.box);
 let chatbot=false,chatBusy=false,chatLanguage=localStorage.getItem('spy_grid_language')||'fr';
 const chat=tile('Chatbot','🗣️',()=>toggleChat(),{menu:event=>popup('Language',[
  {label:'🇫🇷',run:()=>setLanguage('fr')},{label:'🇬🇧',run:()=>setLanguage('en')}

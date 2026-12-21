@@ -32,12 +32,12 @@ def calendar_greeting(name,language,today=None):
     phrases=BIRTHDAY[lang];result=[]
     people=json.loads((CONFIG/"people.json").read_text(encoding="utf-8"))
     person=people.get(_normalize(name))
-    if person:
+    if person and person.get("birth_date"):
         delta=_birthday_delta(today,date.fromisoformat(person["birth_date"]))
         if -7<=delta<=-2:result.append(random.choice(phrases["soon"]))
         elif -1<=delta<=0:result.append(random.choice(phrases["celebrate"]))
         elif 1<=delta<=7:result.append(random.choice(phrases["after"]))
-        if today.strftime("%m-%d")==person["name_day"]:result.append(random.choice(phrases["name_day"]))
+    if person and today.strftime("%m-%d")==person.get("name_day"):result.append(random.choice(phrases["name_day"]))
     events=json.loads((CONFIG/"calendar_events.json").read_text(encoding="utf-8"))
     for event in events.values():
         if today.strftime("%m-%d") in event["dates"]:result.append(random.choice(event[lang]))

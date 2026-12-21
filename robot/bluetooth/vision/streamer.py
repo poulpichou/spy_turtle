@@ -27,7 +27,9 @@ class VisionStreamer:
         photo=None
         if data.startswith(b"P"):
             photo=data[1:].decode("utf-8")
-            if not photo or len(photo)>100 or Path(photo).name!=photo or not photo.lower().endswith((".jpg",".jpeg")):raise ValueError("Invalid photo name")
+            if not photo or len(photo)>100 or not photo.lower().endswith((".jpg",".jpeg")):raise ValueError("Invalid photo name")
+            from robot.vision.photo_paths import photo_path
+            photo_path(Path(__file__).resolve().parents[3]/"photos",photo)
         elif data not in (b"N",b"T"):raise ValueError("Unknown BLE vision request")
         if self.task and not self.task.done():return # No queue of old frames.
         self.task=asyncio.create_task(self._stream(thermal=data==b"T",photo=photo))
@@ -37,8 +39,8 @@ class VisionStreamer:
         robot=get_robot()
         if robot is None:raise RuntimeError("Robot unavailable")
         if photo:
-            path=Path(__file__).resolve().parents[3]/"photos"/photo
-            if not path.is_file():raise FileNotFoundError(photo)
+            from robot.vision.photo_paths import photo_path
+            path=photo_path(Path(__file__).resolve().parents[3]/"photos",photo)
             raw=path.read_bytes()
         elif thermal:
             if robot.thermal_camera is None:raise RuntimeError("Thermal camera unavailable")

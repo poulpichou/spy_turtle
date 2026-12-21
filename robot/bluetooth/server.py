@@ -193,8 +193,11 @@ def admin_dispatch(request):
     action=str(request.get("action",""))
     data=request.get("data") or {}
     robot=get_robot()
-    if action not in ("log_tail","vision_status","ble_vision_status","power_get","volume_get","led_brightness_get","wifi_status","motor_speed_get","motor_correction_get","headlights_color_get","headlights_intensity_get","speech_settings","audio_adaptive_get","turtle_reset_status","chat_status","automation_status","sentinel_status","mood_status","asset_list","photo_list"):log.info(f"[BLUETOOTH ADMIN] {action}")
+    if action not in ("log_tail","vision_status","ble_vision_status","power_get","volume_get","led_brightness_get","wifi_status","motor_speed_get","motor_correction_get","headlights_color_get","headlights_intensity_get","speech_settings","audio_adaptive_get","turtle_reset_status","chat_status","automation_status","sentinel_status","silent_sentinel_status","mood_status","asset_list","photo_list"):log.info(f"[BLUETOOTH ADMIN] {action}")
     elif action!="log_tail":log.debug(f"[BLUETOOTH ADMIN] {action}")
+    if action=="silent_sentinel_status":return {"ok":True,**robot.silent_sentinel.status()}
+    if action=="silent_sentinel_enable":return {"ok":True,**robot.silent_sentinel.set_enabled(bool(data.get("enabled")))}
+    if action=="silent_sentinel_config":return {"ok":True,**robot.silent_sentinel.configure(data.get("interval"),data.get("threshold"))}
     if action=="health_status":return ble_health_status(str(data.get("group","")))
     if action=="log_tail":
         level=str(data.get("level","INFO")).upper()
@@ -314,7 +317,8 @@ def admin_dispatch(request):
     if action=="photo_list":
         offset=max(0,int(data.get("offset",0)))
         folder=ROOT/"photos"
-        entries=sorted((p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (".jpg",".jpeg")),reverse=True) if folder.exists() else []
+        from robot.vision.photo_paths import list_photos
+        entries=[name for name in list_photos(folder) if name.lower().endswith((".jpg",".jpeg"))]
         return {"ok":True,"items":[{"name":n} for n in entries[offset:offset+3]],"total":len(entries)}
     if action=="photo_capture":
         source=str(data.get("source","camera"))

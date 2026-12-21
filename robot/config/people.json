@@ -1,7 +1,505 @@
 {
-  "papa": {"birth_date": "1987-12-09", "name_day": "11-23"},
-  "maman": {"birth_date": "1989-04-08", "name_day": "08-11"},
-  "oscar": {"birth_date": "2020-01-30", "name_day": "02-03"},
-  "basile": {"birth_date": "2021-06-23", "name_day": "01-02"},
-  "felix": {"birth_date": "2024-01-22", "name_day": "02-12"}
+  "papa": {
+    "birth_date": "1987-12-09",
+    "name_day": "11-23",
+    "category": "permanent",
+    "recognition_enabled": true,
+    "names": [
+      "Papa"
+    ],
+    "long_name": "Papa",
+    "icons": [
+      "🚴",
+      "🔧",
+      "💻",
+      "🛠️",
+      "🐢",
+      "🌊"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On fait un tour à vélo ?",
+        "Salut {name} ! Prêt pour une nouvelle invention ?",
+        "Salut {name} ! On bricole quelque chose ensemble ?",
+        "Salut {name} ! Tu veux voir mes progrès de robot ?",
+        "Salut {name} ! On imagine une nouvelle bande dessinée ?",
+        "Salut {name} ! Mission du jour : trouver un hippocampe !"
+      ],
+      "en": [
+        "Hi {name}! Fancy a bike ride?",
+        "Hi {name}! Ready for a new invention?",
+        "Hi {name}! Shall we build something together?",
+        "Hi {name}! Want to see my robot progress?",
+        "Hi {name}! Shall we invent a new comic?",
+        "Hi {name}! Today’s mission: find a seahorse!"
+      ]
+    }
+  },
+  "maman": {
+    "birth_date": "1989-04-08",
+    "name_day": "08-11",
+    "category": "permanent",
+    "recognition_enabled": true,
+    "names": [
+      "Maman"
+    ],
+    "long_name": "Maman",
+    "icons": [
+      "🌸",
+      "🎂",
+      "🍫",
+      "🎨",
+      "💝",
+      "🎀"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! Je suis contente de te voir !",
+        "Salut {name} ! On invente un joli dessin ?",
+        "Salut {name} ! Tu mérites une petite pause !",
+        "Salut {name} ! Je t’envoie plein de cœurs !",
+        "Salut {name} ! On imagine un gâteau incroyable ?",
+        "Salut {name} ! Je te souhaite une merveilleuse journée !"
+      ],
+      "en": [
+        "Hi {name}! I’m happy to see you!",
+        "Hi {name}! Shall we make a lovely drawing?",
+        "Hi {name}! You deserve a little break!",
+        "Hi {name}! Sending you lots of hearts!",
+        "Hi {name}! Shall we imagine an amazing cake?",
+        "Hi {name}! Have a wonderful day!"
+      ]
+    }
+  },
+  "oscar": {
+    "birth_date": "2020-01-30",
+    "name_day": "02-03",
+    "category": "permanent",
+    "recognition_enabled": true,
+    "names": [
+      "Oscar"
+    ],
+    "long_name": "Oscar",
+    "icons": [
+      "🏒",
+      "🐒",
+      "🐻",
+      "🍝",
+      "🎨",
+      "🔎"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On joue au hockey sur glace ?",
+        "Salut {name} ! Tu veux inventer une mission de détective ?",
+        "Salut {name} ! On dessine une nouvelle bande dessinée ?",
+        "Salut {name} ! Des pâtes au pesto pour le déjeuner ?",
+        "Salut {name} ! On part à la recherche d’un trésor ?",
+        "Salut {name} ! Tu me racontes une super aventure ?"
+      ],
+      "en": [
+        "Hi {name}! Shall we play ice hockey?",
+        "Hi {name}! Want to invent a detective mission?",
+        "Hi {name}! Shall we draw a new comic?",
+        "Hi {name}! Pesto pasta for lunch?",
+        "Hi {name}! Shall we hunt for treasure?",
+        "Hi {name}! Tell me about an amazing adventure!"
+      ]
+    }
+  },
+  "basile": {
+    "birth_date": "2021-06-23",
+    "name_day": "01-02",
+    "category": "permanent",
+    "recognition_enabled": true,
+    "names": [
+      "Basile"
+    ],
+    "long_name": "Basile",
+    "icons": [
+      "🐼",
+      "🥜",
+      "🏒",
+      "🌭",
+      "⚽",
+      "🔎"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On part à la recherche de pandas ?",
+        "Salut {name} ! Du beurre de cacahuète pour le goûter ?",
+        "Salut {name} ! Prêt pour un match de hockey ?",
+        "Salut {name} ! On prépare une mission secrète ?",
+        "Salut {name} ! On invente un immense trésor en or ?",
+        "Salut {name} ! Tu me racontes une histoire de panda ?"
+      ],
+      "en": [
+        "Hi {name}! Shall we go looking for pandas?",
+        "Hi {name}! Peanut butter for snack time?",
+        "Hi {name}! Ready for a hockey game?",
+        "Hi {name}! Shall we plan a secret mission?",
+        "Hi {name}! Shall we invent a giant golden treasure?",
+        "Hi {name}! Tell me a panda story!"
+      ]
+    }
+  },
+  "felix": {
+    "birth_date": "2024-01-22",
+    "name_day": "02-12",
+    "category": "permanent",
+    "recognition_enabled": true,
+    "names": [
+      "Félix"
+    ],
+    "long_name": "Félix",
+    "icons": [
+      "🫏",
+      "🥒",
+      "🦝",
+      "🧸",
+      "🌽",
+      "🐣"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On fait coucou à la tortue ?",
+        "Salut {name} ! Tu veux entendre un petit bonjour rigolo ?",
+        "Salut {name} ! On cherche un petit âne ?",
+        "Salut {name} ! Je te fais un grand sourire !",
+        "Salut {name} ! On trouve un doudou pour une aventure ?",
+        "Coucou {name}, petit explorateur !"
+      ],
+      "en": [
+        "Hi {name}! Can you wave to the turtle?",
+        "Hi {name}! Want to hear a funny hello?",
+        "Hi {name}! Shall we find a little donkey?",
+        "Hi {name}! Here’s a big smile for you!",
+        "Hi {name}! Shall we find a teddy for an adventure?",
+        "Hello {name}, little explorer!"
+      ]
+    }
+  },
+  "mamie_anne": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Mamie",
+      "Mamie de la mer"
+    ],
+    "long_name": "Mamie de la mer",
+    "icons": [
+      "☕",
+      "🍮",
+      "🌊",
+      "🩺",
+      "🏥",
+      "🐚"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! Un café sans sucre, ça te dit ?",
+        "Salut {name} ! On parle de caramel ?",
+        "Salut {name} ! On fait une promenade au bord de la mer ?",
+        "Salut {name} ! Merci de prendre si bien soin des gens !",
+        "Salut {name} ! Je te prépare une pause café imaginaire !",
+        "Salut {name} ! On cherche de jolis coquillages ?"
+      ],
+      "en": [
+        "Hi {name}! Fancy a coffee without sugar?",
+        "Hi {name}! Shall we talk about caramel?",
+        "Hi {name}! Shall we walk by the sea?",
+        "Hi {name}! Thank you for taking such good care of people!",
+        "Hi {name}! Here’s an imaginary coffee break for you!",
+        "Hi {name}! Shall we look for pretty shells?"
+      ]
+    },
+    "facts": [
+      "coffee",
+      "caramel",
+      "dislikes sugar",
+      "nurse"
+    ]
+  },
+  "mamie_nany": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Nany",
+      "Mamie",
+      "Mamie Nany"
+    ],
+    "long_name": "Mamie Nany",
+    "icons": [
+      "🍞",
+      "🍯",
+      "🧑‍🍳",
+      "🎂",
+      "🧁",
+      "😂"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On fait du pain d’épice ?",
+        "Salut {name} ! Tu me racontes une bonne blague ?",
+        "Salut {name} ! On invente un gâteau rigolo ?",
+        "Salut {name} ! Ça sent bon la cuisine chez toi !",
+        "Salut {name} ! Tu me donnes une idée de recette ?",
+        "Salut {name} ! Prête pour un concours de blagues ?"
+      ],
+      "en": [
+        "Hi {name}! Shall we make gingerbread?",
+        "Hi {name}! Tell me a good joke!",
+        "Hi {name}! Shall we invent a funny cake?",
+        "Hi {name}! Your cooking always sounds delicious!",
+        "Hi {name}! Got a recipe idea for me?",
+        "Hi {name}! Ready for a joke contest?"
+      ]
+    },
+    "facts": [
+      "gingerbread",
+      "cooking",
+      "cakes",
+      "telling jokes"
+    ]
+  },
+  "papy_eric": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Papy",
+      "Papy de la mer"
+    ],
+    "long_name": "Papy de la mer",
+    "icons": [
+      "🐚",
+      "🦪",
+      "🌊",
+      "🚴",
+      "🔨",
+      "🪛"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! Ça te dit de manger des bigorneaux ?",
+        "Salut {name} ! On prépare des moules ?",
+        "Salut {name} ! On fait un tour à vélo ?",
+        "Salut {name} ! Tu veux bricoler avec moi ?",
+        "Salut {name} ! On cherche des coquillages à la mer ?",
+        "Salut {name} ! Prêt pour un nouveau projet de bricolage ?"
+      ],
+      "en": [
+        "Hi {name}! Fancy some periwinkles?",
+        "Hi {name}! Shall we cook some mussels?",
+        "Hi {name}! Fancy a bike ride?",
+        "Hi {name}! Want to build something with me?",
+        "Hi {name}! Shall we look for shells by the sea?",
+        "Hi {name}! Ready for a new DIY project?"
+      ]
+    },
+    "facts": [
+      "seafood",
+      "mussels",
+      "periwinkles",
+      "cycling",
+      "DIY"
+    ]
+  },
+  "papy_moustache": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Papy",
+      "Papy Moustache"
+    ],
+    "long_name": "Papy Moustache",
+    "icons": [
+      "📚",
+      "📖",
+      "📕",
+      "🔖",
+      "👓",
+      "📰"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! Tu lis quoi en ce moment ?",
+        "Salut {name} ! On choisit un bon livre ?",
+        "Salut {name} ! Tu me racontes une histoire ?",
+        "Salut {name} ! On part à l’aventure dans un livre ?",
+        "Salut {name} ! Tu connais une histoire de tortue ?",
+        "Salut {name} ! Je te souhaite un beau moment de lecture !"
+      ],
+      "en": [
+        "Hi {name}! What are you reading at the moment?",
+        "Hi {name}! Shall we choose a good book?",
+        "Hi {name}! Tell me a story!",
+        "Hi {name}! Shall we go on an adventure in a book?",
+        "Hi {name}! Do you know a turtle story?",
+        "Hi {name}! Enjoy a lovely reading break!"
+      ]
+    },
+    "facts": [
+      "reading"
+    ]
+  },
+  "tonton_vincent": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Tonton",
+      "Tonton Parapente"
+    ],
+    "long_name": "Tonton Parapente",
+    "icons": [
+      "🪂",
+      "🏔️",
+      "🏃",
+      "🥾",
+      "🌲",
+      "🧭"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On fait du parapente ?",
+        "Salut {name} ! Prêt pour une course en montagne ?",
+        "Salut {name} ! On part explorer les sommets ?",
+        "Salut {name} ! Tu me racontes ton dernier vol ?",
+        "Salut {name} ! On prépare une aventure en plein air ?",
+        "Salut {name} ! Tu crois qu’une tortue peut voler en parapente ?"
+      ],
+      "en": [
+        "Hi {name}! Shall we go paragliding?",
+        "Hi {name}! Ready for a mountain run?",
+        "Hi {name}! Shall we explore the peaks?",
+        "Hi {name}! Tell me about your last flight!",
+        "Hi {name}! Ready for an outdoor adventure?",
+        "Hi {name}! Do you think a turtle could paraglide?"
+      ]
+    },
+    "facts": [
+      "paragliding",
+      "outdoor activities",
+      "mountain running"
+    ]
+  },
+  "tata_cynthia": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Tata",
+      "Tata Parapente"
+    ],
+    "long_name": "Tata Parapente",
+    "icons": [
+      "🍵",
+      "🧃",
+      "🧀",
+      "🩺",
+      "🏔️",
+      "🪂"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! Une tasse de thé, ça te dit ?",
+        "Salut {name} ! On prépare une raclette ?",
+        "Salut {name} ! Quel sirop tu préfères ?",
+        "Salut {name} ! Merci de prendre soin des gens !",
+        "Salut {name} ! On part en balade avec Tonton Parapente ?",
+        "Salut {name} ! Je te souhaite une belle pause thé !"
+      ],
+      "en": [
+        "Hi {name}! Fancy a cup of tea?",
+        "Hi {name}! Shall we make raclette?",
+        "Hi {name}! What is your favourite cordial?",
+        "Hi {name}! Thank you for taking care of people!",
+        "Hi {name}! Shall we go for a walk with Uncle Paraglider?",
+        "Hi {name}! Enjoy a lovely tea break!"
+      ]
+    },
+    "facts": [
+      "tea",
+      "cordial",
+      "raclette",
+      "nurse",
+      "partner of tonton_vincent"
+    ]
+  },
+  "tonton_flavien": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Tonton",
+      "Tonton Flavien"
+    ],
+    "long_name": "Tonton Flavien",
+    "icons": [
+      "🏹",
+      "🎯",
+      "🧪",
+      "⚗️",
+      "🔬",
+      "🥼"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On fait un concours de tir à l’arc imaginaire ?",
+        "Salut {name} ! On invente une expérience de chimie dans notre laboratoire imaginaire ?",
+        "Salut {name} ! Tu me racontes un truc étonnant sur la chimie ?",
+        "Salut {name} ! Prêt pour une mission scientifique ?",
+        "Salut {name} ! Je parie que tu sais viser dans le mille !",
+        "Salut {name} ! On dessine un laboratoire de robot ?"
+      ],
+      "en": [
+        "Hi {name}! Fancy an imaginary archery contest?",
+        "Hi {name}! Shall we invent an experiment in our imaginary lab?",
+        "Hi {name}! Tell me something amazing about chemistry!",
+        "Hi {name}! Ready for a science mission?",
+        "Hi {name}! I bet you can hit the bullseye!",
+        "Hi {name}! Shall we draw a robot laboratory?"
+      ]
+    },
+    "facts": [
+      "archery",
+      "chemistry"
+    ]
+  },
+  "tata_audrey": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Tata",
+      "Tata Audrey"
+    ],
+    "long_name": "Tata Audrey",
+    "icons": [
+      "🎸",
+      "🤘",
+      "🎧",
+      "🎵",
+      "🥁",
+      "⚡"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On écoute du heavy metal ?",
+        "Salut {name} ! Tu me conseilles une chanson ?",
+        "Salut {name} ! Prête pour un concert de tortues rockeuses ?",
+        "Salut {name} ! On invente un solo de guitare ?",
+        "Salut {name} ! On monte un groupe de rock imaginaire ?",
+        "Salut {name} ! Je te souhaite une journée qui déchire !"
+      ],
+      "en": [
+        "Hi {name}! Shall we listen to heavy metal?",
+        "Hi {name}! Can you recommend a song?",
+        "Hi {name}! Ready for a turtle rock concert?",
+        "Hi {name}! Shall we invent a guitar solo?",
+        "Hi {name}! Shall we start an imaginary rock band?",
+        "Hi {name}! Have a rocking day!"
+      ]
+    },
+    "facts": [
+      "heavy metal",
+      "wife of tonton_flavien"
+    ]
+  }
 }

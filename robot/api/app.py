@@ -30,6 +30,8 @@ app.include_router(sentinel_router)
 app.include_router(speech_router)
 app.include_router(conversation_router)
 app.include_router(handsfree_router)
+from robot.api.silent_sentinel_api import router as silent_sentinel_router
+app.include_router(silent_sentinel_router)
 ROOT=Path(__file__).parent.parent.parent
 FRONTEND=ROOT/"frontend"
 PHOTOS=ROOT/"photos"
@@ -240,8 +242,8 @@ def get_logs(count:int=Query(default=80,ge=1,le=100),level:str=Query(default="DE
 
 @app.get("/photos")
 def get_photos():
-    found=sorted([path for path in PHOTOS.iterdir() if path.suffix.lower() in {".jpg",".jpeg",".png"}],key=lambda path:path.stat().st_mtime,reverse=True)
-    return {"photos":[{"name":path.name,"url":f"/photos/{path.name}"} for path in found]}
+    from robot.vision.photo_paths import list_photos
+    return {"photos":[{"name":name,"url":f"/photos/{name}"} for name in list_photos(PHOTOS)]}
 
 @app.post("/photos/capture")
 def capture_photo(source:str=Query(default="camera",pattern="^(camera|thermal)$")):
@@ -257,11 +259,14 @@ def capture_photo(source:str=Query(default="camera",pattern="^(camera|thermal)$"
         log.error(f"[PHOTO ERROR] {error}")
         raise HTTPException(status_code=500,detail=str(error)) from error
 
+@app.get("/photos/{folder}/{name}")
+def get_sentinel_photo(folder:str,name:str):return get_photo(f"{folder}/{name}")
+
 @app.get("/photos/{name}")
 def get_photo(name:str):
-    path=(PHOTOS/name).resolve()
-    if path.parent!=PHOTOS.resolve() or not path.is_file():raise HTTPException(status_code=404,detail="Photo not found")
-    return FileResponse(path)
+    from robot.vision.photo_paths import photo_path
+    try:return FileResponse(photo_path(PHOTOS,name))
+    except (ValueError,FileNotFoundError):raise HTTPException(404,"Photo not found")
 
 @app.post("/audio/message")
 async def audio_message(request:Request):

@@ -69,6 +69,7 @@ class PowerManager:
             self.data["before_idle"]={name:bool(self.data[name]) for name in self.COMPONENTS}
             self._enter_cpu_powersave()
             self.data["idle_mode"]=True
+            if hasattr(self.robot,"silent_sentinel"):self.robot.silent_sentinel.set_enabled(False,"idle")
             for name in self.COMPONENTS:
                 self.data[name]=False
                 self._apply_component(name,False)
