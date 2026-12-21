@@ -1,3 +1,5 @@
+import ast
+import re
 import unittest
 from datetime import date
 from io import BytesIO
@@ -33,6 +35,13 @@ class Updates(unittest.TestCase):
         self.assertEqual(calendar_greeting("mamie_anne","fr",date(2026,5,5)),"")
         self.assertTrue(calendar_greeting("mamie_anne","fr",date(2026,12,25)))
         self.assertTrue(calendar_greeting("papa","fr",date(2026,12,9)))
+    def test_emoji_catalog_matches_registry(self):
+        catalog=(Path(__file__).resolve().parents[1]/"frontend/js/vision-thoughts.js").read_text(encoding="utf-8")
+        for name,person in registry().items():
+            match=re.search(r"^\s*"+re.escape(name)+r":(\[[^\n]*?\]),?$",catalog,re.MULTILINE)
+            self.assertIsNotNone(match,name)
+            self.assertEqual(ast.literal_eval(match.group(1)),person["icons"],name)
+            self.assertEqual(len(set(person["icons"])),len(person["icons"]),name)
     def test_change(self):
         base=analysis_image(frame())
         self.assertEqual(change_fraction(base,base),0)

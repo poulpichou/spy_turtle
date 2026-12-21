@@ -2,7 +2,7 @@
 ## People
 - `robot/config/people.json`: stable folder IDs, permanent/occasional category, enabled flag, names, bilingual greetings, facts and icon themes. Existing personal dates remain unchanged; unknown dates are omitted.
 - `robot/assets/faces/<id>/`: private source photos, ignored by Git. The recognition cache is invalidated automatically by changed image paths, sizes or timestamps. Changing `recognition_enabled` filters the references at the next recognition load. There is no Admin people picker yet.
-- `frontend/js/vision-thoughts.js`: existing Turtle View emoji catalog with the eight new profiles; display names are separate from stable recognition IDs.
+- `frontend/js/vision-thoughts.js`: Turtle View emoji catalog; each registered person's array must match `people.json` (including all existing and newly added emojis). The regression test checks this consistency; display names are separate from stable recognition IDs.
 - Greeting sentences are selected locally in Sentinel, with existing calendar greetings appended.
 ## Silent Sentinel
 - Explicit separate control (camera icon, yellow active outline); starts OFF. No speech, actuator commands or identity analysis from this module; existing automation remains independently controlled.
