@@ -5,9 +5,7 @@ ROOT=Path(__file__).resolve().parents[2]
 CACHE=ROOT/'cache'/'vision'/'faces.npz'
 def load_or_build(detector,recognizer,models,faces_dir):
  import cv2,numpy as np
- from robot.brain.people import registry,normalize
- people=registry()
- files=[p for folder in sorted(faces_dir.iterdir()) if folder.is_dir() and people.get(normalize(folder.name),{}).get("recognition_enabled",True) for p in sorted(folder.iterdir()) if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp')] if faces_dir.is_dir() else []
+ files=[p for folder in sorted(faces_dir.iterdir()) if folder.is_dir() for p in sorted(folder.iterdir()) if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp')] if faces_dir.is_dir() else []
  models=[Path(p) for p in models]
  signature=[(str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p),p.stat().st_size,p.stat().st_mtime_ns) for p in [*models,*files]]
  digest=hashlib.sha256(json.dumps([1,signature],ensure_ascii=False).encode()).hexdigest()

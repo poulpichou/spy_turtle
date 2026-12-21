@@ -7,14 +7,29 @@ from pathlib import Path
 from threading import Lock, Thread
 
 from robot.utils.logger import log
+from robot.vision.face_selection import FaceSelection
 
 ROOT=Path(__file__).resolve().parents[1]/'assets'
 
 class FaceVision:
-    def __init__(self):
+    def __init__(self,selection=None):
         self.lock=Lock();self.enabled=False;self.interval=2;self.busy=False;self.last_start=0
         self.faces=[];self.recent={};self.last_frame_at=None;self._logged_detected=set();self.stats=deque(maxlen=100);self.errors=0;self.last_error=None
-        self.detector=None;self.recognizer=None;self.references=[]
+        self.detector=None;self.recognizer=None;self.all_references=[];self.references=[]
+        self.selection=selection if selection is not None else FaceSelection();self.selection_version=0
+    def occasional_status(self):
+        with self.lock:return self.selection.status()
+    def person_enabled(self,name):
+        with self.lock:return self.selection.allows(name)
+    def configure_occasional(self,enabled,person=None):
+        with self.lock:
+            if self.selection.configure(enabled,person):
+                self.references=self.selection.filter(self.all_references);self.selection_version+=1
+                self.recent={name:t for name,t in self.recent.items() if self.selection.allows(name)}
+                self.faces=[f if self.selection.allows(f["name"]) else {**f,"name":"unknown"} for f in self.faces]
+                self._logged_detected={name for name in self._logged_detected if self.selection.allows(name)}
+                log.info(f"[FACE SELECTION] enabled={self.selection.enabled} person={person or 'all'} value={enabled} active_references={len(self.references)}/{len(self.all_references)}")
+            return self.selection.status()
     def observations(self):
         with self.lock:return self._observations_locked()
     def _observations_locked(self):
@@ -53,7 +68,8 @@ class FaceVision:
         from robot.tools.vision_cache import load_or_build
         refs,skipped,cache_hit=load_or_build(detector,recognizer,[models/'face_detection_yunet_2023mar.onnx',models/'face_recognition_sface_2021dec.onnx'],ROOT/'faces')
         log.info('[FACE] embeddings cache='+('hit' if cache_hit else 'rebuilt'))
-        self.detector=detector;self.recognizer=recognizer;self.references=refs
+        with self.lock:
+            self.detector=detector;self.recognizer=recognizer;self.all_references=refs;self.references=self.selection.filter(refs)
         log.info(f'[FACE] models loaded in {(time.perf_counter()-t)*1000:.0f}ms; references={len(refs)} skipped={skipped}')
     def submit(self,jpeg):
         now=time.monotonic()
@@ -66,6 +82,7 @@ class FaceVision:
         import numpy as np
         t=time.perf_counter()
         try:
+            with self.lock:references=self.references;version=self.selection_version
             tc=time.perf_counter();img=cv2.imdecode(np.frombuffer(jpeg,dtype=np.uint8),cv2.IMREAD_COLOR)
             if img is None:raise ValueError('Cannot decode camera JPEG')
             capture_ms=(time.perf_counter()-tc)*1000
@@ -74,13 +91,14 @@ class FaceVision:
             for face in [] if detected is None else detected:
                 x,y,w,h=[float(v) for v in face[:4]];name='unknown';best=0.0
                 feature=self.recognizer.feature(self.recognizer.alignCrop(img,face))
-                for person,ref in self.references:
+                for person,ref in references:
                     score=float(self.recognizer.match(feature,ref,cv2.FaceRecognizerSF_FR_COSINE))
                     if score>best:best=score;name=person
                 if best<0.45:name='unknown'
                 result.append({'x':max(0,x/width),'y':max(0,y/height),'w':min(1,w/width),'h':min(1,h/height),'name':name})
             recognition_ms=(time.perf_counter()-tr)*1000;total_ms=(time.perf_counter()-t)*1000
             with self.lock:
+                if version!=self.selection_version:return # A newer selection invalidates this frame.
                 detected_names={face['name'] for face in result if face['name']!='unknown'}
                 new_names=detected_names-self._logged_detected if self.enabled else set()
                 self._logged_detected=detected_names if self.enabled else set()

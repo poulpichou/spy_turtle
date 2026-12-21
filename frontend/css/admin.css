@@ -87,3 +87,5 @@
 #admin-panel .admin-actions:has(#network-probe-ip){grid-template-columns:minmax(0,1fr) minmax(104px,1.4fr) minmax(0,2fr);align-items:center;gap:5px}
 #admin-panel .admin-actions:has(#network-probe-ip) label{font-size:.73rem;font-weight:600;color:#ddd;white-space:nowrap}
 @media(max-width:390px){#admin-panel .wifi-row{gap:3px}#admin-panel .wifi-row input{font-size:.6rem;padding:4px}#admin-panel .wifi-row #wifi-add{font-size:.58rem;padding:3px 5px}#admin-panel .admin-actions:has(#network-probe-ip){grid-template-columns:minmax(0,1fr) minmax(96px,1.45fr) minmax(0,1.7fr)}}
+
+.admin-occasional{display:grid;gap:6px;border-top:1px solid #393939;padding-top:8px}#occasional-faces-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}#occasional-faces-list[hidden]{display:none}#occasional-faces-list label{display:flex;align-items:center;gap:5px;min-height:28px;font-size:.68rem;font-weight:400;line-height:1.2;overflow-wrap:anywhere}#admin-panel #occasional-faces-list input{padding:0;appearance:auto;-webkit-appearance:checkbox;flex:none;width:15px;height:15px;margin:0;accent-color:#248b62}#occasional-faces-status{font-size:.63rem;color:#aaa}

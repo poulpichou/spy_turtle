@@ -359,6 +359,18 @@ def vision_interval(value:VisionInterval):return vision.configure(value.interval
 @app.get("/vision/status")
 def vision_status():return vision.status()
 
+@app.get("/vision/occasional")
+def vision_occasional_status():return vision.occasional_status()
+
+class OccasionalFacesToggle(BaseModel):
+    enabled:bool
+    person:str|None=None
+
+@app.post("/vision/occasional")
+def vision_occasional_set(value:OccasionalFacesToggle):
+    try:return vision.configure_occasional(value.enabled,value.person)
+    except ValueError as error:raise HTTPException(status_code=400,detail=str(error)) from error
+
 class VisionToggle(BaseModel):
     enabled:bool
 

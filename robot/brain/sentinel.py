@@ -21,7 +21,8 @@ class Sentinel:
         if not self.config["enabled"] or not robot.power.data.get("automation_enabled",True):return
         # Only greet newly added names in detected_recent, not every timestamp refresh.
         current={str(item.get("name","")).strip() for item in robot.state.vision.get("detected_recent",[])}
-        current={name for name in current if name and name.lower()!="unknown"}
+        from robot.vision.face_recognition import vision
+        current={name for name in current if name and name.lower()!="unknown" and vision.person_enabled(name)}
         new=current-self.seen;self.seen=current
         for name in sorted(new):
             if now-self.last_greet.get(name,-1e9)<self.config["cooldown_seconds"]:continue

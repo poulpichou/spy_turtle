@@ -279,3 +279,42 @@ panOffsetZero.onclick=()=>panOffsetSave(0);
 document.addEventListener('transportchange',panOffsetLoad);
 document.querySelector('[data-view="admin"]')?.addEventListener('click',panOffsetLoad);
 panOffsetLoad();
+
+
+// Occasional face selection is stored by the robot, independently of the main face toggle.
+(()=>{
+    const toggle=document.getElementById("occasional-faces-toggle"),list=document.getElementById("occasional-faces-list"),status=document.getElementById("occasional-faces-status");
+    if(!toggle||!list||!status)return;
+    let state=null,reading=false,saving=false,revision=0;const inputs=new Map();
+    async function request(body){
+        if(transportMode==="bluetooth")return bluetoothAdminRequest(body?"vision_occasional_set":"vision_occasional_status",body||{});
+        const response=await fetch("/vision/occasional",body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+        if(!response.ok)throw Error(`HTTP ${response.status}`);return response.json();
+    }
+    function render(data){
+        state=data;toggle.checked=data.enabled;toggle.disabled=saving;toggle.setAttribute("aria-expanded",String(data.enabled));list.hidden=!data.enabled;
+        const ids=data.people.map(([id])=>id);
+        if(ids.join("|")!==Array.from(inputs.keys()).join("|")){
+            inputs.clear();list.replaceChildren();
+            for(const [id,name] of data.people){
+                const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";input.onchange=()=>save({person:id,enabled:input.checked});
+                label.append(input,document.createTextNode(name));list.append(label);inputs.set(id,input);
+            }
+        }
+        for(const [id,,selected] of data.people){const input=inputs.get(id);input.checked=selected;input.disabled=saving}
+        const count=data.people.filter(([, ,selected])=>selected).length;status.textContent=data.enabled?`${count}/${data.people.length} selected`:"Occasional faces disabled";
+    }
+    async function refresh(){
+        if(reading||saving)return;reading=true;const version=revision;
+        try{const data=await request();if(version===revision&&!saving)render(data)}
+        catch(error){if(version===revision&&!saving){toggle.disabled=true;for(const input of inputs.values())input.disabled=true;status.textContent="Face selection: "+error.message}}
+        finally{reading=false}
+    }
+    async function save(body){
+        if(saving||!state)return;saving=true;revision++;toggle.disabled=true;for(const input of inputs.values())input.disabled=true;
+        try{state=await request(body);saving=false;render(state);await refreshFaceStatus()}
+        catch(error){saving=false;render(state);toggle.disabled=true;for(const input of inputs.values())input.disabled=true;status.textContent="Save failed: "+error.message;setTimeout(refresh,1000)}
+    }
+    toggle.onchange=()=>save({enabled:toggle.checked});
+    setInterval(()=>{if(document.getElementById("admin-view").classList.contains("active"))refresh()},3000);refresh();
+})();

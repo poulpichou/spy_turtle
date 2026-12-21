@@ -341,6 +341,8 @@ def admin_dispatch(request):
         return {"ok":True,**{k:v for k,v in robot.brain.moods.set_headlights(bool(data.get("enabled"))).items() if k!="variants"}}
     if action=="sentinel_status":return {"ok":True,"enabled":bool(robot.sentinel.status().get("enabled",False))}
     if action=="sentinel_enable":return {"ok":True,"enabled":bool(robot.sentinel.set_enabled(bool(data.get("enabled"))).get("enabled",False))}
+    if action=="vision_occasional_status":return {"ok":True,**face_vision.occasional_status()}
+    if action=="vision_occasional_set":return {"ok":True,**face_vision.configure_occasional(data.get("enabled"),data.get("person"))}
     if action=="vision_status":
         status=face_vision.status()
         return {"ok":True,"enabled":status["enabled"],"interval":status["interval"],"faces":[{k:round(f[k],3) if k!="name" else str(f[k])[:24] for k in ("x","y","w","h","name")} for f in status["faces"][:4]],"references":status["references"],"errors":status["errors"],"last_ms":status.get("last_ms")}
