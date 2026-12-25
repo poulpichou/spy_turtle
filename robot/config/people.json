@@ -566,5 +566,49 @@
       "heavy metal",
       "wife of tonton_flavien"
     ]
+  },
+  "simon": {
+    "category": "occasional",
+    "recognition_enabled": true,
+    "names": [
+      "Simon"
+    ],
+    "long_name": "Simon",
+    "icons": [
+      "💻",
+      "🤓",
+      "🤖",
+      "🦾",
+      "⚡",
+      "🔴",
+      "🟡",
+      "🛠️",
+      "🧑‍💻",
+      "🚀"
+    ],
+    "greetings": {
+      "fr": [
+        "Salut {name} ! On construit une armure Iron Man ?",
+        "Salut {name} ! Jarvis est en ligne !",
+        "Salut {name} ! Prêt pour un nouveau projet geek ?",
+        "Salut {name} ! Quoi de neuf chez Google ?",
+        "Salut {name} ! Tu veux voir mes inventions ?",
+        "Salut {name} ! On transforme ma carapace en armure de super-héros ?"
+      ],
+      "en": [
+        "Hi {name}! Shall we build an Iron Man suit?",
+        "Hi {name}! Jarvis is online!",
+        "Hi {name}! Ready for a new geeky project?",
+        "Hi {name}! What's new at Google?",
+        "Hi {name}! Want to see my inventions?",
+        "Hi {name}! Shall we turn my shell into superhero armor?"
+      ]
+    },
+    "facts": [
+      "friend of Papa",
+      "works at Google",
+      "geek",
+      "likes Iron Man"
+    ]
   }
 }
