@@ -588,20 +588,20 @@
     ],
     "greetings": {
       "fr": [
-        "Salut {name} ! On construit une armure Iron Man ?",
-        "Salut {name} ! Jarvis est en ligne !",
+        "Salut {name} ! On se fait un petit Iron Man ?",
+        "Salut {name} ! Peux-tu s'il te plait enlever la pub sur YouTube !",
         "Salut {name} ! Prêt pour un nouveau projet geek ?",
         "Salut {name} ! Quoi de neuf chez Google ?",
-        "Salut {name} ! Tu veux voir mes inventions ?",
-        "Salut {name} ! On transforme ma carapace en armure de super-héros ?"
+        "Salut {name} ! On se fait une petit tartine de sirop d'erable ?",
+        "Salut {name} ! Tu preferes le ski ou le iron man ?"
       ],
       "en": [
         "Hi {name}! Shall we build an Iron Man suit?",
-        "Hi {name}! Jarvis is online!",
+        "Hi {name}! Can you please remove the ad on YouTube?",
         "Hi {name}! Ready for a new geeky project?",
         "Hi {name}! What's new at Google?",
-        "Hi {name}! Want to see my inventions?",
-        "Hi {name}! Shall we turn my shell into superhero armor?"
+        "Hi {name}! Shall we eat some maple syrup toast?",
+        "Hi {name}! Do you prefer skiing or Iron Man?"
       ]
     },
     "facts": [
